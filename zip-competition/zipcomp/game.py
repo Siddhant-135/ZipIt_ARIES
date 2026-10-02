@@ -1,4 +1,4 @@
-"""Zip game rules.
+"""Zip game rules (unchanged by the score/cost revamp).
 
 A board is an H x W grid. Cells are addressed as (i, j) = (row, col) and
 internally as a flat index ``idx = i * W + j``.

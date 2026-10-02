@@ -1,0 +1,24 @@
+{
+  "awaiting_calibration": true,
+  "bref_seconds": null,
+  "stability_threshold": null,
+  "repeats": 3,
+  "aggregation": "median",
+  "normalization": "S * Bref / Blocal",
+  "blocal": "median of surrounding probe measurements (B1, B2)",
+  "probe_kind": "snake_feedback",
+  "probe_boards": ["board_01", "board_02"],
+  "cache_policy": "warm",
+  "cache_conditioning": "touch suite JSON, then dummy snake_feedback on first probe board",
+  "condition_between_repeats": true,
+  "max_reruns": 1,
+  "max_expansions": 200000,
+  "time_limit": 20.0,
+  "baseline_max_expansions": 400000,
+  "notes": [
+    "DO NOT invent Bref or the stability threshold.",
+    "Paste numbers from ranking/pre_event/output/ after the Mac mini all-day run.",
+    "Until then, the in-event robot still measures, stores raw times, and ranks unnormalized.",
+    "Protocol source: ranking/during_event/timing.txt (copy of repo timing.txt)."
+  ]
+}

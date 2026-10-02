@@ -1,0 +1,10 @@
+{
+  "n_cases": 20,
+  "board_size": 8,
+  "checkpoints": [8, 16],
+  "walls": [0, 6],
+  "seed": 20261003,
+  "baseline_runs": 1,
+  "baseline_time_limit": 8.0,
+  "baseline_max_expansions": 400000
+}

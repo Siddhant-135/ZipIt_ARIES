@@ -1,0 +1,606 @@
+{
+ "tag": "set_01|runs=1|tl=8.0|exp=400000",
+ "boards": {
+  "board_01": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 95492,
+    "dead_ends": 95492,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.319164999993518,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.319164999993518
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 65,
+    "backtracks": 1,
+    "dead_ends": 1,
+    "pruned": 11,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0026736250147223473,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.0026736250147223473
+    ]
+   }
+  },
+  "board_02": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 107763,
+    "dead_ends": 107763,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.3169555841013789,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.3169555841013789
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 1039,
+    "backtracks": 400,
+    "dead_ends": 400,
+    "pruned": 792,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.047263832995668054,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.047263832995668054
+    ]
+   }
+  },
+  "board_03": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 126514,
+    "dead_ends": 126514,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.31930687511339784,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.31930687511339784
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 87,
+    "backtracks": 10,
+    "dead_ends": 10,
+    "pruned": 31,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.003558291820809245,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.003558291820809245
+    ]
+   }
+  },
+  "board_04": {
+   "snake": {
+    "expansions": 69865,
+    "backtracks": 23633,
+    "dead_ends": 23633,
+    "pruned": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.05890641687437892,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.05890641687437892
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 802,
+    "backtracks": 297,
+    "dead_ends": 297,
+    "pruned": 523,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.029474959010258317,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.029474959010258317
+    ]
+   }
+  },
+  "board_05": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 82848,
+    "dead_ends": 82848,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.3431949170771986,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.3431949170771986
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 84,
+    "backtracks": 6,
+    "dead_ends": 6,
+    "pruned": 24,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.003218832891434431,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.003218832891434431
+    ]
+   }
+  },
+  "board_06": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 118744,
+    "dead_ends": 118744,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.3232054580003023,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.3232054580003023
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 67,
+    "backtracks": 3,
+    "dead_ends": 3,
+    "pruned": 23,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.002713874913752079,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.002713874913752079
+    ]
+   }
+  },
+  "board_07": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 112318,
+    "dead_ends": 112318,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.35226466599851847,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.35226466599851847
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 719,
+    "backtracks": 182,
+    "dead_ends": 182,
+    "pruned": 351,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.02593454089947045,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.02593454089947045
+    ]
+   }
+  },
+  "board_08": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 93029,
+    "dead_ends": 93029,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.32650245795957744,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.32650245795957744
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 1373,
+    "backtracks": 621,
+    "dead_ends": 621,
+    "pruned": 1150,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.05760466610081494,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.05760466610081494
+    ]
+   }
+  },
+  "board_09": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 135691,
+    "dead_ends": 135691,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.34581833286210895,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.34581833286210895
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 334,
+    "backtracks": 111,
+    "dead_ends": 111,
+    "pruned": 101,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.01279504201374948,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.01279504201374948
+    ]
+   }
+  },
+  "board_10": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 120768,
+    "dead_ends": 120768,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.3271858331281692,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.3271858331281692
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 20564,
+    "backtracks": 6516,
+    "dead_ends": 6516,
+    "pruned": 11491,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.8242833749391139,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.8242833749391139
+    ]
+   }
+  },
+  "board_11": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 115586,
+    "dead_ends": 115586,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.33563983300700784,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.33563983300700784
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 6181,
+    "backtracks": 2187,
+    "dead_ends": 2187,
+    "pruned": 3648,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.21381620806641877,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.21381620806641877
+    ]
+   }
+  },
+  "board_12": {
+   "snake": {
+    "expansions": 171285,
+    "backtracks": 42540,
+    "dead_ends": 42540,
+    "pruned": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.14629449998028576,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.14629449998028576
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 82,
+    "backtracks": 8,
+    "dead_ends": 8,
+    "pruned": 18,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0031126250978559256,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.0031126250978559256
+    ]
+   }
+  },
+  "board_13": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 114678,
+    "dead_ends": 114678,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.32407045806758106,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.32407045806758106
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 2227,
+    "backtracks": 393,
+    "dead_ends": 393,
+    "pruned": 953,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.1039506250526756,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.1039506250526756
+    ]
+   }
+  },
+  "board_14": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 131192,
+    "dead_ends": 131192,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.34687995817512274,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.34687995817512274
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 379,
+    "backtracks": 137,
+    "dead_ends": 137,
+    "pruned": 164,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.015864916145801544,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.015864916145801544
+    ]
+   }
+  },
+  "board_15": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 122366,
+    "dead_ends": 122366,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.33208666602149606,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.33208666602149606
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 6876,
+    "backtracks": 2808,
+    "dead_ends": 2808,
+    "pruned": 4136,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.2376317079178989,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.2376317079178989
+    ]
+   }
+  },
+  "board_16": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 104547,
+    "dead_ends": 104547,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.3268570420332253,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.3268570420332253
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 192,
+    "backtracks": 35,
+    "dead_ends": 35,
+    "pruned": 74,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.007884416030719876,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.007884416030719876
+    ]
+   }
+  },
+  "board_17": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 119158,
+    "dead_ends": 119158,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.36164237512275577,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.36164237512275577
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 1380,
+    "backtracks": 407,
+    "dead_ends": 407,
+    "pruned": 624,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.06243333290331066,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.06243333290331066
+    ]
+   }
+  },
+  "board_18": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 122513,
+    "dead_ends": 122513,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.36251466698013246,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.36251466698013246
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 673,
+    "backtracks": 159,
+    "dead_ends": 159,
+    "pruned": 307,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.02957924990914762,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.02957924990914762
+    ]
+   }
+  },
+  "board_19": {
+   "snake": {
+    "expansions": 197792,
+    "backtracks": 49661,
+    "dead_ends": 49661,
+    "pruned": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.17362966714426875,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.17362966714426875
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 159,
+    "backtracks": 42,
+    "dead_ends": 42,
+    "pruned": 90,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0072370420675724745,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.0072370420675724745
+    ]
+   }
+  },
+  "board_20": {
+   "snake": {
+    "expansions": 400000,
+    "backtracks": 109135,
+    "dead_ends": 109135,
+    "pruned": 0,
+    "status": "expansion_limit",
+    "solved": false,
+    "time_mean": 0.3273916249163449,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.3273916249163449
+    ]
+   },
+   "snake_feedback": {
+    "expansions": 3969,
+    "backtracks": 1863,
+    "dead_ends": 1863,
+    "pruned": 3599,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.17058391612954438,
+    "time_var": 0.0,
+    "time_std": 0.0,
+    "times": [
+     0.17058391612954438
+    ]
+   }
+  }
+ },
+ "timed_at": "2026-10-03T02:01:01"
+}

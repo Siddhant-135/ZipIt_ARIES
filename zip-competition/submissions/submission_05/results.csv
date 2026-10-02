@@ -1,0 +1,3 @@
+board,solved,status,time_mean,time_var,time_std,expansions,backtracks,tiebreaks,tiebreak_fifo,generated,dead_ends,duplicates,snake_time_mean,snake_solved,speed_vs_snake,speed_vs_snake_lower_bound,snake_feedback_time_mean,snake_feedback_solved,speed_vs_snake_feedback,speed_vs_snake_feedback_lower_bound
+board_01,False,expansion_limit,0.3849722919985652,0.0,0.0,200000,51527,18328,0,203962,48159,3936,0.319164999993518,False,,False,0.0026736250147223473,True,,False
+board_02,False,expansion_limit,0.4216634170152247,0.0,0.0,200000,57030,19408,0,212795,46108,12761,0.3169555841013789,False,,False,0.047263832995668054,True,,False

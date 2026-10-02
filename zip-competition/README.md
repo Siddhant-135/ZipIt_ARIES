@@ -1,55 +1,127 @@
 # Zip AI Search Competition
 
-Best Cost Search backend for the Zip puzzle (7x7 grid, 8 checkpoints, optional walls).
-Participants upload a `Search` class (and optionally a `TieBreaker` class); the engine
-plugs them into a best-first search and reports metrics. Python 3.10+, stdlib only.
+Best-**score** search on the Zip puzzle: orthogonal moves, numbered checkpoints in
+order, fill every cell once, optional walls. Python 3.10+, stdlib only.
 
+Each team is a folder `submissions/submission_NN/` with **one** `Score` class and
+**one** `TieBreaker` class. All outputs for that team (scores, replays, eval logs)
+stay in that folder. Shared infrastructure lives elsewhere and only **reads**
+those folders.
+
+## What lives where
+
+| Path | Role |
+| --- | --- |
+| `cli.py` | Single entry point for generate, run, rank, record, visualise, calibrate, summarize |
+| `config/engine.json` | Default expansion/time limits |
+| `helpers/` | Small scoring primitives (`manhattan`, `bfs_distance`, …) — not full policies |
+| `zipcomp/` | Game rules, generator, baselines, **best-score engine**, eval, replay recorder |
+| `testcases/config.json` + `generate.py` | Factory settings; `cli.py generate` writes `testcases/set_NN/` |
+| `testcases/set_NN/` | `boards.json` (puzzles + hidden solutions), `baselines.json`, `meta.json` |
+| `submissions/submission_NN/` | `search.py`, `tiebreaker.py`, `results.csv`, `logs/*.jsonl` replays, `logs/eval_*.json` |
+| `ranking/pre_event/` | Mac mini all-day calibration → `ranking/pre_event/output/` |
+| `ranking/during_event/` | In-event timing robot (`timing.txt`, `config.json`) → `ranking/during_event/output/` |
+| `ranking/post_event/` | Interleaved final rank → `ranking/post_event/output/` |
+| `ranking/summarize.py` | Reads every submission’s `results.csv` → `ranking/output/SUMMARY.md` |
+| `visualiser/` | Local UI; lists submissions and streams replays from `submissions/*/logs/` only |
+| `schedule_manager/` | **Placeholder** for final-day orchestration (see its README) |
+| `FUTURE_TASKS.md` | Autograding, backtrack-based ranking, heuristic ideas |
+
+Optional wrapper: `record_match.py` (same as `cli.py record`).
+
+## How search works
+
+The engine in `zipcomp/engine.py` runs a best-first search:
+
+1. Pop the node with the **highest** `Score.score(node, board)`.
+2. Among equal scores, pop the **greater** `TieBreaker.key(node, board)` (default: greater row `i`, then column `j`).
+3. Deduplicate on `(visited_bitmask, head_cell)`.
+4. Count expansions, backtracks, tie-break events.
+
+**Score is per-node**, not accumulated along the path. Use large positive/negative
+values, checkpoint bonuses, and if/else — there is no `prune()` hook (encode dead
+states as very low scores).
+
+## Commands
+
+```bash
+python3 cli.py generate                    # next testcases/set_NN from testcases/config.json
+python3 cli.py run submission_01 --set set_01
+python3 cli.py run submission_01 --set set_01 --boards board_01,board_02 --runs 2
+python3 cli.py record submission_01 board_01 --set set_01   # replay → submissions/.../logs/
+python3 cli.py summarize --set set_01        # ranking/output/SUMMARY.md
+python3 cli.py rank --set set_01 --mode in-event
+python3 cli.py rank --set set_01 --mode post-event
+python3 cli.py visualise                   # http://localhost:8000
+python3 cli.py calibrate --set set_01 --hours 8
+python3 cli.py list
 ```
-python3 generate_tests.py                                   # testcases/boards.json (20 boards, fixed seeds)
-python3 benchmark.py submissions/example_search.py          # 5 runs/board -> results/<name>.json
-python3 benchmark.py my.py --tiebreaker tiebreakers/greater_ij.py --runs 5
-python3 record_match.py submissions/example_search.py board_05   # replays/<algo>__<board>.jsonl
-python3 server.py                                           # http://localhost:8000
+
+### Typical flows
+
+**Offline eval (development):** `run` → updates `submissions/<id>/results.csv` and `logs/eval_<set>.json` → `summarize`.
+
+**Replay for one match:** `record` → JSONL under `submissions/<id>/logs/` → open `visualise`, pick submission + file, Stream.
+
+**Event day:** paste calibration into `ranking/during_event/config.json`, then `rank --mode in-event`. After deadline, `rank --mode post-event`. Aggregate with `summarize`.
+
+**Tomorrow on the Mac mini (pre-event):**
+
+```bash
+caffeinate -i -d python3 cli.py calibrate --set set_01 --hours 8
 ```
+
+Send back `ranking/pre_event/output/`; set `bref_seconds` and `stability_threshold` in `ranking/during_event/config.json`.
 
 ## Submission contract
 
 ```python
-class Search:
-    name = "team_alpha"
-    def cost(self, node, board): ...      # required; lower cost is expanded first
-    def prune(self, node, board): ...     # optional; return True to discard the node
+# submissions/submission_NN/search.py
+from helpers import next_manhattan
 
-class TieBreaker:                         # separate file
-    name = "greater_i_then_j"
-    def key(self, node, board): ...       # among equal costs, GREATER key is expanded first
+class Score:
+    name = "my_team"
+    def score(self, node, board):
+        return -next_manhattan(node, board)   # higher → expanded sooner
 ```
 
-See `submissions/example_search.py` for the `node` / `board` helpers available.
+```python
+# submissions/submission_NN/tiebreaker.py
+class TieBreaker:
+    name = "greater_i_then_j"
+    def key(self, node, board):
+        i, j = board.rc(node.head)
+        return (i, j)
+```
 
-## Metrics
+See sample folders `submission_01` … `submission_05` and `helpers/__init__.py` for available primitives.
 
-| metric | meaning |
-|---|---|
-| time mean / var / std | wall time of the search over `--runs` runs (sample variance) |
-| expansions | nodes popped from the frontier and expanded |
-| backtracks | expansions whose node is not a child of the previous expansion |
-| tiebreaks | pops where the best cost was shared, so the tie-breaker decided |
-| tiebreak_fifo | ties the tie-breaker could not split either (insertion order used) |
-| speed_vs_snake | `t_snake / t_submission` (plain backtracking DFS) |
-| speed_vs_snake_feedback | `t_snake_feedback / t_submission` (Warnsdorff ordering + connectivity / dead-cell pruning) |
+## Testcase factory
 
-A `>` on a ratio means the baseline hit its 2M-expansion cap, so the ratio is a lower bound.
-Baseline timings are cached in `results/_baselines.json`; pass `--fresh-baselines` to re-time.
+Edit `testcases/config.json` (`n_cases`, `board_size`, `checkpoints` as `[lo, hi]`, optional `walls`, `seed`). Each `set_NN` is self-contained; baseline snake times are cached in `baselines.json` inside the set.
 
-## Replay format
+## Ranking layers
 
-`replays/*.jsonl`, one JSON event per line: a `header` (board, algorithm, tie-breaker), one
-`expand` event per expansion `{e, p, c, f, tie, bt}` (expansion id, parent id, cell entered,
-cost, tie flag, backtrack flag), and an `end` event with the solution and stats. The tree is
-stored as parent pointers, so each step is O(1) on disk and in the viewer; the snake at any
-frame is rebuilt by walking `p` back to the root. The server streams the file over
-Server-Sent Events (`/api/replay/stream`).
+1. **Summary (`summarize`)** — quick table from stored `results.csv`; sorts by solve count, then backtracks, then time (provisional).
+2. **In-event (`rank --mode in-event`)** — probe blocks B1/S/B2 per `ranking/during_event/timing.txt`; may normalize times once calibration is set.
+3. **Post-event (`rank --mode post-event`)** — interleaved runs to cancel order bias.
 
-Uploaded code runs in a subprocess with a timeout. This is not a security sandbox; run the
-server inside a container for a public event.
+Final-day **scheduling** (heats, what to run when) is intentionally **not** implemented yet; use `schedule_manager/README.md` as the handoff target.
+
+## Sample submissions
+
+| Folder | Idea |
+| --- | --- |
+| `submission_01` | −Manhattan to next checkpoint |
+| `submission_02` | + γ=0.5 discounted later checkpoints |
+| `submission_03` | next-Manhattan + low remaining-degree bonus |
+| `submission_04` | large penalty if leftovers disconnect or dead-end cells appear |
+| `submission_05` | sequential checkpoint bonus + depth |
+
+## License
+
+Generator adapted from zip-puzzle-game — see `THIRD_PARTY_NOTICES.md`.
+
+## Roadmap
+
+See `FUTURE_TASKS.md` (autograding, submission checks, backtrack-first ranking, optional prune API, heuristic classes).

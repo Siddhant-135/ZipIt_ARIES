@@ -1,0 +1,21 @@
+{
+  "passes": 2,
+  "reverse_second_pass": true,
+  "repeats_per_cell": 1,
+  "shuffle_boards": true,
+  "shuffle_submissions": true,
+  "seed": 20261003,
+  "probe_kind": "snake_feedback",
+  "probe_every_k_blocks": 4,
+  "probe_boards": ["board_01"],
+  "cache_conditioning": true,
+  "max_expansions": 200000,
+  "time_limit": 20.0,
+  "bootstrap_samples": 2000,
+  "ci_alpha": 0.05,
+  "notes": [
+    "Interleaved submissions × boards so temporal drift is not correlated with identity.",
+    "Pass 2 uses reversed board order when reverse_second_pass is true.",
+    "Uses the same normalization philosophy as during_event once Bref is pasted; otherwise raw times + CIs."
+  ]
+}

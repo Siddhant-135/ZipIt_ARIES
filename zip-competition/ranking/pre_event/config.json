@@ -1,0 +1,15 @@
+{
+  "hours": 8,
+  "probe_kind": "snake_feedback",
+  "probe_boards": ["board_01", "board_02"],
+  "idle_samples_per_cycle": 20,
+  "baseline_repeats_per_cycle": 5,
+  "cycle_sleep_seconds": 30,
+  "warmup_seconds": 2.0,
+  "drop_page_cache": false,
+  "notes": [
+    "Run on the production Mac mini, same Python, same set you will use live.",
+    "Do not invent summary numbers. This script only writes measurements.",
+    "After the run, send ranking/pre_event/output/ back (see README in this folder)."
+  ]
+}

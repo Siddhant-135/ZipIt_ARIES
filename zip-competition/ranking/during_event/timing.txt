@@ -1,0 +1,115 @@
+You are designing a competitive programming/algorithmic benchmarking system in which user submissions are executed on a dedicated Mac Mini, evaluated on a fixed suite of test cases, and ranked primarily by execution time. The central problem is that server performance can vary over time because of CPU scheduling, thermal/frequency effects, memory pressure, filesystem/page-cache state, and other transient effects. The system should therefore estimate relative performance rather than blindly trusting raw wall-clock time.
+
+The evaluation protocol has three phases: pre-event calibration, during-event provisional evaluation, and post-event final evaluation.
+
+PRE-EVENT CALIBRATION
+
+Before the competition, empirically characterize the stability and noise of the complete benchmarking environment. Do not assume that a particular normalization scheme is valid merely because it seems theoretically reasonable.
+
+Use the exact production hardware, OS configuration, benchmark harness, input files, compiler/runtime versions, and baseline implementation that will be used during the event. The baseline should exercise the same general input-loading and computational path that contestants will use, so that it is exposed to similar system-level effects.
+
+Run the baseline repeatedly over an extended period, ideally several hours and preferably at different points during the day. Record wall-clock runtime, CPU time, memory usage, and any other readily available system metrics. Establish the empirical distribution of baseline runtime and identify normal variance, occasional outliers, and systematic drift.
+
+Specifically investigate cache effects. Run the same baseline repeatedly and compare the first execution against immediately subsequent executions. Test both the actual competition inputs and representative subsets; do not rely on a synthetic toy workload if the real workload has materially different memory behaviour. Determine whether repeated execution produces a substantial warm-cache speedup. Distinguish filesystem/page-cache effects from CPU-cache effects conceptually; userspace should not be expected to precisely flush or control CPU caches on Apple Silicon.
+
+Define an explicit cache-conditioning procedure if cache state materially affects the benchmark. The conditioning procedure should reproduce the relevant workload’s memory/input access pattern rather than merely running the baseline repeatedly. If the dataset is sufficiently large that CPU-cache effects are negligible relative to the total runtime, do not over-engineer cache flushing.
+
+Use the calibration period to determine an acceptable baseline-stability threshold. For example, if two baseline measurements surrounding a submission are B1 and B2, define a relative discrepancy such as
+
+|B2 - B1| / ((B1 + B2) / 2).
+
+Determine empirically what constitutes an abnormal discrepancy. Do not choose this threshold arbitrarily. A large discrepancy should cause a run to be repeated or marked unstable rather than blindly applying a potentially incorrect normalization factor.
+
+Also determine the number of repetitions needed. Three submission repetitions with the median taken are a reasonable starting point, but calibration should establish whether three repetitions are sufficient for the observed noise level.
+
+The output of the calibration phase should be a documented benchmark protocol containing the baseline implementation, reference runtime, cache-conditioning procedure, number of repetitions, instability threshold, normalization formula, timeout rules, and criteria for rerunning a measurement.
+
+DURING-EVENT PROVISIONAL EVALUATION
+
+During the event, provide a fast, provisional leaderboard. Scores are explicitly provisional and may change during the final evaluation.
+
+For each submission, use the basic structure
+
+cache conditioning → B1 → submission → B2.
+
+The purpose of B1 and B2 is to estimate the local machine performance immediately surrounding the submission. The cache-conditioning step should establish the intended cache/input state before the measured execution rather than relying on whatever state the previous contestant happened to leave behind.
+
+The submission should normally be executed three times. Let S1, S2, and S3 be the measured runtimes and define
+
+S = median(S1, S2, S3).
+
+Likewise, use repeated baseline measurements if the baseline itself is noisy. A practical implementation may run a short baseline benchmark multiple times around the submission and use a robust statistic such as a median. The exact implementation should be determined by the pre-event calibration.
+
+Define a reference baseline runtime Bref from the pre-event calibration. For a local baseline estimate Blocal, calculate a normalized score approximately as
+
+normalized_score = S × Bref / Blocal.
+
+Equivalently, the system is estimating how long the submission would have taken under the reference machine state. If the implementation instead uses B1+B2 or another equivalent scaling convention, preserve that convention consistently; do not change the normalization formula during the event.
+
+The B1/B2 measurements should also be used as a sanity check. If B1 and B2 differ by more than the calibrated stability threshold, the machine was likely unstable during that measurement and the submission should preferably be rerun.
+
+Do not allow the previous contestant’s execution to determine the cache state of the next contestant. Perform the cache-conditioning step independently for each measured submission. If practical, also condition between repeated executions of the same submission so that S1, S2, and S3 are not systematically affected by one another.
+
+The provisional leaderboard should retain all raw measurements, not merely the normalized score. Store submission identifier, test-suite version, raw submission runtimes, baseline runtimes, normalized runtime, timestamp, exit status, timeout status, and relevant resource statistics.
+
+The competition UI should explicitly state that these are provisional measurements and that final rankings will be determined by a more rigorous post-event evaluation.
+
+During the event, the dedicated Mac Mini should be kept as controlled as possible. Avoid unrelated workloads, keep the benchmark environment fixed, and avoid changes to software, compiler versions, system configuration, or input data after calibration. If possible, pin the benchmark process to appropriate CPU resources and minimize background services.
+
+POST-EVENT FINAL EVALUATION
+
+Reserve a silent evaluation period immediately before/after the deadline. During the final hour before the deadline, participants may continue submitting but the system should treat leaderboard results as provisional. The intended purpose of this period is to allow participants to submit and refine their best algorithms without repeatedly changing the final benchmark protocol.
+
+At the deadline, freeze the accepted submissions and the complete benchmark environment. Do not allow code, compiler configuration, dependencies, or test cases to change after this point.
+
+The final evaluation should use a substantially more rigorous test suite than the provisional evaluation. For example, if the live benchmark uses approximately 20 test cases, the final benchmark could use approximately 100 cases, including harder instances and broader coverage of the intended problem distribution.
+
+The final benchmark should use interleaving rather than executing one complete submission from start to finish and then moving to the next. The purpose is to prevent temporal changes in machine performance from becoming correlated with submission identity.
+
+For example, rather than
+
+A → B → C → D,
+
+use an arrangement conceptually closer to
+
+A1 → B1 → C1 → D1 → A2 → C2 → B2 → D2 → …
+
+where the order is randomized or counterbalanced. The exact interleaving should be designed so that every submission experiences comparable portions of the evaluation period.
+
+Likewise, avoid always evaluating test cases in exactly the same order if test cases have materially different computational or memory characteristics. Randomize or counterbalance test-case order while retaining reproducibility through a fixed recorded random seed.
+
+Cache conditioning should be performed consistently between relevant runs. Do not attempt to claim that CPU caches have been perfectly flushed. Instead, define a reproducible workload-conditioning procedure based on the empirical cache analysis from the pre-event calibration.
+
+For the final evaluation, collect multiple repetitions and use robust aggregation such as the median where appropriate. Interleave baseline measurements with contestant measurements so that temporal machine drift can be detected. A useful conceptual structure is
+
+conditioning → baseline → contestant block → conditioning → baseline → contestant block → …
+
+rather than measuring all contestants sequentially.
+
+The final benchmark should use the same normalization philosophy as the live benchmark, but with more observations and better control. Retain the raw measurements so that the final ranking is auditable and anomalous executions can be investigated.
+
+If the surrounding baseline measurements indicate substantial instability, do not blindly normalize the result. Repeat the affected measurement or mark it invalid according to the predetermined calibration rules.
+
+CACHE POLICY
+
+Treat cache state as an experimental condition rather than something that can be perfectly reset. Decide before the event whether the competition intends to measure warm-cache or cold-cache performance.
+
+For a warm-cache benchmark, explicitly condition the relevant data before each measured run. The conditioning workload should touch the same data and follow approximately representative access patterns.
+
+For a cold-cache benchmark, use an experimentally validated mechanism for approximating the desired state, recognizing that exact CPU-cache flushing is generally not available as a portable userspace operation on Apple Silicon. If exact cold-cache reproducibility cannot be guaranteed, prefer a sufficiently large and representative workload for which transient CPU-cache state is insignificant relative to total runtime.
+
+The most important empirical test is to compare repeated baseline executions under the intended harness. If
+
+B1, B2, B3, …
+
+show a large first-run effect followed by stable runtimes, cache warming is materially affecting the benchmark. If repeated executions are already statistically indistinguishable, elaborate cache-conditioning is unnecessary.
+
+Do not assume that the baseline and contestant experience identical cache effects merely because they run on the same machine. A CPU-bound algorithm, memory-bandwidth-bound algorithm, random-access algorithm, and filesystem-heavy algorithm can respond very differently to the same system disturbance. Normalization therefore reduces environmental noise but cannot mathematically eliminate all workload-dependent variation.
+
+GENERAL PRINCIPLE
+
+The system should be designed around reproducibility and measurement uncertainty, not merely around obtaining a single runtime number.
+
+The pre-event phase determines how noisy the instrument is and establishes the protocol. The during-event phase uses a lightweight B → S → B measurement with cache conditioning to provide rapid provisional scores. The post-event phase uses a larger test suite, multiple repetitions, interleaving, randomized test ordering, and additional baseline measurements to obtain the authoritative result.
+
+Most importantly, retain the raw observations. The final normalized score should be derived from those observations rather than replacing them. This allows the organizers to determine whether an apparent performance difference is larger than the empirically measured noise floor and provides a defensible explanation if participants question a ranking.

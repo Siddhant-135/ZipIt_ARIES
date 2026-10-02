@@ -1,24 +1,31 @@
-"""Best Cost Search engine.
+"""Best-score (best-first) search engine.
 
-The engine owns the frontier, the closed set, the game rules and all metric
-counting. A participant only supplies:
+The engine owns the frontier, the closed set, the game rules, and metric
+counting. A participant supplies:
 
-  * a ``Search`` class with ``cost(node, board) -> number`` (lower = expanded
-    first) and optionally ``prune(node, board) -> bool`` (True = discard);
+  * a ``Score`` class with ``score(node, board) -> number`` — **higher is
+    expanded first**. Scores may be large positive or large negative.
   * a ``TieBreaker`` class with ``key(node, board) -> tuple``; among nodes of
-    equal cost the one with the GREATER key is expanded first.
+    **equal score**, the **GREATER** key is expanded first (default: greater
+    row ``i``, then greater column ``j``).
+
+Score contract (read this):
+  The engine calls ``score(node, board)`` independently on **each node**.
+  It does **not** accumulate a path cost. You may implement sequential
+  tracking, if/else bonuses, or huge penalties directly in ``score``.
+  Best-first search on node scores is not required to be additive UCS.
 
 Metrics:
   expansions     nodes popped and expanded
   generated      children pushed onto the frontier
-  pruned         children rejected by ``Search.prune``
   dead_ends      expanded nodes that produced no child
   backtracks     expansions whose node is not a child of the previously
-                 expanded node, i.e. the search abandoned its current line
-  tiebreaks      pops where the best frontier cost was shared by more than one
-                 node, so the tie-breaker decided which one to expand
-  tiebreak_fifo  of those, ties the tie-breaker could not split either
-                 (resolved by insertion order)
+                 expanded node
+  tiebreaks      pops where the best score was shared, so the tie-breaker
+                 decided which node to expand
+  tiebreak_fifo  of those, ties the tie-breaker could not split (insertion
+                 order)
+  duplicates     popped nodes already closed under (visited, head)
 """
 
 from __future__ import annotations
@@ -31,28 +38,30 @@ from .game import Board, Node
 
 
 class _Entry:
-    __slots__ = ("cost", "tb", "seq", "node")
+    __slots__ = ("score", "tb", "seq", "node")
 
-    def __init__(self, cost, tb, seq, node):
-        self.cost, self.tb, self.seq, self.node = cost, tb, seq, node
+    def __init__(self, score, tb, seq, node):
+        self.score, self.tb, self.seq, self.node = score, tb, seq, node
 
     def __lt__(self, other):
-        if self.cost != other.cost:
-            return self.cost < other.cost
+        # heapq is a min-heap: "less" means extracted first.
+        # Greater score first; among equal scores, greater tie-key first;
+        # remaining ties keep insertion order (smaller seq first).
+        if self.score != other.score:
+            return self.score > other.score
         if self.tb != other.tb:
             return self.tb > other.tb
         return self.seq < other.seq
 
 
-def best_cost_search(board: Board, search, tiebreaker, max_expansions: int = 200_000,
-                     time_limit: float = 30.0, recorder=None) -> dict:
-    prune = getattr(search, "prune", None)
+def best_score_search(board: Board, scorer, tiebreaker, max_expansions: int = 200_000,
+                      time_limit: float = 30.0, recorder=None) -> dict:
     seq = itertools.count()
     stats = dict(expansions=0, generated=0, pruned=0, dead_ends=0, backtracks=0,
                  tiebreaks=0, tiebreak_fifo=0, duplicates=0)
 
     start = board.start_node()
-    frontier = [_Entry(search.cost(start, board), tiebreaker.key(start, board), next(seq), start)]
+    frontier = [_Entry(scorer.score(start, board), tiebreaker.key(start, board), next(seq), start)]
     closed: set[tuple[int, int]] = set()
     last: Node | None = None
     solution = None
@@ -68,7 +77,7 @@ def best_cost_search(board: Board, search, tiebreaker, max_expansions: int = 200
             continue
         closed.add(key)
 
-        tie = bool(frontier) and frontier[0].cost == entry.cost
+        tie = bool(frontier) and frontier[0].score == entry.score
         if tie:
             stats["tiebreaks"] += 1
             if frontier[0].tb == entry.tb:
@@ -81,7 +90,7 @@ def best_cost_search(board: Board, search, tiebreaker, max_expansions: int = 200
         stats["expansions"] += 1
         last = node
         if recorder is not None:
-            recorder.expand(node, entry.cost, tie, backtrack)
+            recorder.expand(node, entry.score, tie, backtrack)
 
         if board.is_goal(node):
             solution = node.path
@@ -96,10 +105,7 @@ def best_cost_search(board: Board, search, tiebreaker, max_expansions: int = 200
 
         pushed = 0
         for child in board.successors(node):
-            if prune is not None and prune(child, board):
-                stats["pruned"] += 1
-                continue
-            heapq.heappush(frontier, _Entry(search.cost(child, board), tiebreaker.key(child, board),
+            heapq.heappush(frontier, _Entry(scorer.score(child, board), tiebreaker.key(child, board),
                                             next(seq), child))
             pushed += 1
         stats["generated"] += pushed
@@ -112,3 +118,8 @@ def best_cost_search(board: Board, search, tiebreaker, max_expansions: int = 200
     if recorder is not None:
         recorder.finish(status, solution, stats)
     return stats
+
+
+# Backward-compatible name (score, not additive cost).
+best_first_search = best_score_search
+best_cost_search = best_score_search

@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-10-03T02:16:35",
+  "set_filter": "set_01",
+  "submissions": [
+    {
+      "submission_id": "submission_04",
+      "scorer_name": "connectivity_deadend_penalty",
+      "set": "set_01",
+      "evaluated": true,
+      "boards": 5,
+      "solved": 5,
+      "solve_rate": 1.0,
+      "avg_time_mean_s": 1.1267370332032443,
+      "total_expansions": 123709,
+      "total_backtracks": 67976,
+      "total_tiebreaks": 70181,
+      "avg_backtracks": 13595.2,
+      "geomean_speed_vs_snake": 1.9913227881485447,
+      "geomean_speed_vs_snake_feedback": 0.07280498438870346,
+      "results_csv": "/Users/siddhantagrawal/Desktop/ZipIt/zip-competition/submissions/submission_04/results.csv",
+      "rank": 1
+    },
+    {
+      "submission_id": "submission_05",
+      "scorer_name": "sequential_checkpoint_bonus",
+      "set": "set_01",
+      "evaluated": true,
+      "boards": 2,
+      "solved": 0,
+      "solve_rate": 0.0,
+      "avg_time_mean_s": 0.40331785450689495,
+      "total_expansions": 400000,
+      "total_backtracks": 108557,
+      "total_tiebreaks": 37736,
+      "avg_backtracks": 54278.5,
+      "geomean_speed_vs_snake": null,
+      "geomean_speed_vs_snake_feedback": null,
+      "results_csv": "/Users/siddhantagrawal/Desktop/ZipIt/zip-competition/submissions/submission_05/results.csv",
+      "rank": 2
+    },
+    {
+      "submission_id": "submission_01",
+      "scorer_name": "next_manhattan",
+      "set": "set_01",
+      "evaluated": true,
+      "boards": 2,
+      "solved": 0,
+      "solve_rate": 0.0,
+      "avg_time_mean_s": 0.7791891667875461,
+      "total_expansions": 400000,
+      "total_backtracks": 209292,
+      "total_tiebreaks": 219786,
+      "avg_backtracks": 104646.0,
+      "geomean_speed_vs_snake": null,
+      "geomean_speed_vs_snake_feedback": null,
+      "results_csv": "/Users/siddhantagrawal/Desktop/ZipIt/zip-competition/submissions/submission_01/results.csv",
+      "rank": 3
+    },
+    {
+      "submission_id": "submission_02",
+      "scorer_name": "discounted_checkpoints",
+      "set": null,
+      "evaluated": false,
+      "boards": 0,
+      "solved": 0,
+      "rank": 4
+    },
+    {
+      "submission_id": "submission_03",
+      "scorer_name": "warnsdorff_degree_bonus",
+      "set": null,
+      "evaluated": false,
+      "boards": 0,
+      "solved": 0,
+      "rank": 5
+    }
+  ]
+}
