@@ -39,8 +39,10 @@ The engine in `zipcomp/engine.py` runs a best-first search:
 4. Count expansions, backtracks, tie-break events.
 
 **Score is per-node**, not accumulated along the path. Use large positive/negative
-values, checkpoint bonuses, and if/else — there is no `prune()` hook (encode dead
-states as very low scores).
+values, checkpoint bonuses, and if/else. Optionally define **`prune(node, board) -> bool`**
+on the same `Score` class: return `True` to drop a successor before it enters the
+frontier (counted in `stats["pruned"]`). Use prune for hard dead-end cuts; use low
+scores when you still want the node ranked on the heap.
 
 ## Commands
 
@@ -83,6 +85,9 @@ class Score:
     name = "my_team"
     def score(self, node, board):
         return -next_manhattan(node, board)   # higher → expanded sooner
+    # optional:
+    # def prune(self, node, board):
+    #     return False
 ```
 
 ```python
@@ -116,7 +121,9 @@ Final-day **scheduling** (heats, what to run when) is intentionally **not** impl
 | `submission_02` | + γ=0.5 discounted later checkpoints |
 | `submission_03` | next-Manhattan + low remaining-degree bonus |
 | `submission_04` | large penalty if leftovers disconnect or dead-end cells appear |
-| `submission_05` | sequential checkpoint bonus + depth |
+| `submission_05` | BFS to next label + pocket penalty (chain-first) |
+| `submission_06` | safe gates + BFS/Manhattan + toward-next tie-break |
+| `submission_07` | fail-fast BFS chaser: path/deviation, checkpoint jackpots, wall/cavity pockets |
 
 ## License
 
@@ -124,4 +131,4 @@ Generator adapted from zip-puzzle-game — see `THIRD_PARTY_NOTICES.md`.
 
 ## Roadmap
 
-See `FUTURE_TASKS.md` (autograding, submission checks, backtrack-first ranking, optional prune API, heuristic classes).
+See `FUTURE_TASKS.md` (autograding, submission checks, backtrack-first ranking, heuristic classes).

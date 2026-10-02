@@ -199999,4 +199999,4 @@
 {"type":"expand","e":199997,"p":199697,"c":[0,4],"s":-3,"f":-3,"tie":true,"bt":true}
 {"type":"expand","e":199998,"p":199703,"c":[0,4],"s":-3,"f":-3,"tie":true,"bt":true}
 {"type":"expand","e":199999,"p":199708,"c":[0,4],"s":-3,"f":-3,"tie":true,"bt":true}
-{"type":"end","status":"expansion_limit","solution":null,"stats":{"expansions":200000,"generated":313397,"pruned":0,"dead_ends":14183,"backtracks":103117,"tiebreaks":111598,"tiebreak_fifo":70950,"duplicates":3513,"elapsed":1.2300337089691311,"status":"expansion_limit"}}
+{"type":"end","status":"expansion_limit","solution":null,"stats":{"expansions":200000,"generated":313397,"pruned":0,"dead_ends":14183,"backtracks":103117,"tiebreaks":111598,"tiebreak_fifo":70950,"duplicates":3513,"elapsed":1.241819208022207,"status":"expansion_limit"}}

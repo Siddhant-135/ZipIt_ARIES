@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import os
 import sys
-import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -34,6 +33,17 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stderr.write("%s\n" % (fmt % args))
 
+    def _serve_file(self, name: str, content_type: str):
+        path = os.path.join(HERE, "web", name)
+        if not os.path.isfile(path):
+            return self._json({"error": f"missing {name}"}, 404)
+        body = open(path, "rb").read()
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def _json(self, obj, code=200):
         body = json.dumps(obj).encode()
         self.send_response(code)
@@ -49,6 +59,10 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         url = urlparse(self.path)
         q = parse_qs(url.query)
+        if url.path in ("/", "/index.html"):
+            return self._serve_file("index.html", "text/html; charset=utf-8")
+        if url.path == "/app.js":
+            return self._serve_file("app.js", "application/javascript; charset=utf-8")
         if url.path == "/api/sets":
             return self._json(list_sets())
         if url.path == "/api/submissions":
@@ -76,7 +90,13 @@ class Handler(SimpleHTTPRequestHandler):
                         files.append({"submission": name, "file": fn, "path": f"{name}/{fn}"})
             return self._json(files)
         if url.path == "/api/replay/stream":
-            return self._stream(q.get("file", [""])[0], float(q.get("fps", ["30"])[0]))
+            mode = q.get("mode", ["solution"])[0]
+            stride = max(1, int(q.get("stride", ["1"])[0]))
+            return self._stream(
+                q.get("file", [""])[0],
+                mode=mode,
+                stride=stride,
+            )
         return super().do_GET()
 
     def do_POST(self):
@@ -99,34 +119,101 @@ class Handler(SimpleHTTPRequestHandler):
                            "file": os.path.basename(info["path"]),
                            "path": f"{sub}/{os.path.basename(info['path'])}"})
 
-    def _stream(self, token, fps):
-        # token is "submission_01/file.jsonl"
+    def _replay_path(self, token: str) -> str | None:
         token = token.replace("\\", "/")
         parts = token.split("/", 1)
         if len(parts) != 2 or not parts[1].endswith(".jsonl"):
-            return self._json({"error": "replay not found"}, 404)
+            return None
         path = os.path.join(submission_dir(parts[0]), "logs", os.path.basename(parts[1]))
-        if not os.path.isfile(path):
+        return path if os.path.isfile(path) else None
+
+    def _sse(self, line: str):
+        self.wfile.write(b"data: " + line.encode() + b"\n\n")
+        self.wfile.flush()
+
+    def _stream(self, token, mode: str = "solution", stride: int = 1):
+        path = self._replay_path(token)
+        if path is None:
             return self._json({"error": "replay not found"}, 404)
-        delay = 1.0 / max(fps, 0.5)
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-cache")
         self.end_headers()
         try:
-            with open(path) as f:
-                for line in f:
-                    self.wfile.write(b"data: " + line.strip().encode() + b"\n\n")
-                    self.wfile.flush()
-                    if '"type":"expand"' in line:
-                        time.sleep(delay)
+            if mode == "solution":
+                self._stream_solution(path)
+            else:
+                self._stream_search(path, stride)
         except (BrokenPipeError, ConnectionResetError):
             pass
+
+    def _stream_solution(self, path: str):
+        """Send header, path frames, and end as fast as possible; client paces playback."""
+        header = end = None
+        with open(path) as f:
+            for line in f:
+                obj = json.loads(line)
+                if obj.get("type") == "header":
+                    header = obj
+                elif obj.get("type") == "end":
+                    end = obj
+        if not header:
+            return
+        self._sse(json.dumps(header, separators=(",", ":")))
+        sol = (end or {}).get("solution") if end else None
+        if not sol:
+            self._sse(json.dumps({"type": "end", "status": "no_solution", "solution": None, "stats": {}},
+                                 separators=(",", ":")))
+            self._sse(json.dumps({"type": "stream_end"}, separators=(",", ":")))
+            return
+        total = len(sol)
+        for i in range(1, total + 1):
+            frame = {"type": "path", "cells": sol[:i], "final": i == total, "index": i, "total": total}
+            self._sse(json.dumps(frame, separators=(",", ":")))
+        if end:
+            self._sse(json.dumps(end, separators=(",", ":")))
+        self._sse(json.dumps({"type": "stream_end"}, separators=(",", ":")))
+
+    def _stream_search(self, path: str, stride: int):
+        """Stream search events quickly; client paces expand frames."""
+        expand_i = 0
+        total_expansions = 0
+        with open(path) as f:
+            for line in f:
+                raw = line.strip()
+                if not raw:
+                    continue
+                if '"type":"expand"' in raw:
+                    expand_i += 1
+                    total_expansions = expand_i
+        expand_i = 0
+        with open(path) as f:
+            for line in f:
+                raw = line.strip()
+                if not raw:
+                    continue
+                if '"type":"expand"' in raw:
+                    expand_i += 1
+                    if (expand_i - 1) % stride != 0:
+                        continue
+                    try:
+                        obj = json.loads(raw)
+                        obj["expand_index"] = expand_i
+                        obj["expand_total"] = total_expansions
+                        raw = json.dumps(obj, separators=(",", ":"))
+                    except json.JSONDecodeError:
+                        pass
+                self._sse(raw)
+        self._sse(json.dumps({"type": "stream_end"}, separators=(",", ":")))
 
 
 def main():
     port = int(os.environ.get("PORT", 8000))
+    web = os.path.join(HERE, "web")
+    if not os.path.isfile(os.path.join(web, "app.js")):
+        raise SystemExit(f"visualiser web assets missing under {web}")
     print(f"Zip visualiser on http://localhost:{port}")
+    print("  (from zip-competition/:  python3 cli.py visualise   or   python3 server.py)")
     ThreadingHTTPServer(("", port), Handler).serve_forever()
 
 

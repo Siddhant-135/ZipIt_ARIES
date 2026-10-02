@@ -84,6 +84,12 @@ def free_degree(node, board, cell=None) -> int:
     return len(unvisited_neighbors(node, board, cell))
 
 
+def trapped_unvisited(node, board) -> int:
+    """Unvisited cells not reachable from the head (pocketed behind the path curve)."""
+    remaining = board.n - node.depth
+    return remaining - unvisited_component_size(node, board)
+
+
 def unvisited_component_size(node, board, start=None) -> int:
     """Count of unvisited cells reachable from ``start`` (default: head).
 

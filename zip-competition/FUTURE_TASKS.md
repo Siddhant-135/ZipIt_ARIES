@@ -32,8 +32,8 @@ Ideas the engine already supports via **per-node score** (no dedicated hooks yet
 | **Warnsdorff / degree** | Reward low `free_degree` on the head or penalize moves that create degree-1 traps among unvisited cells. |
 | **Connectivity** | Huge negative score if unvisited cells split into multiple components (already in sample `submission_04`). |
 | **Lookahead** | Discounted sum of distances to future checkpoints (sample `submission_02`, γ=0.5). |
-| **Pruning via score** | No `prune()` hook — use a score floor so dead branches sink in the heap; optional future **hard prune** API if scores are abused for side effects. |
+| **Pruning via score** | Use a score floor so dead branches sink in the heap; or **`Score.prune(node, board)`** for hard drops (see `submission_07`). |
 | **Tie-break as policy** | Different `TieBreaker.key` shapes search order without changing score (demonstrated with greater vs smaller `i,j`). |
 | **Retroactive preference** | Because score is per-node, not path-sum, you can encode “prefer states that already hit checkpoint k” via `node.next_cp` and depth. |
 
-Possible engine extensions later: optional `prune(node, board) -> bool`, beam width cap, expansion budget per checkpoint segment, or a **backtrack-minimizing** secondary objective in the heap.
+Possible engine extensions later: beam width cap, expansion budget per checkpoint segment, or a **backtrack-minimizing** secondary objective in the heap. (`prune(node, board) -> bool` is implemented on `Score`.)

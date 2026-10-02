@@ -5,6 +5,8 @@ counting. A participant supplies:
 
   * a ``Score`` class with ``score(node, board) -> number`` — **higher is
     expanded first**. Scores may be large positive or large negative.
+  * optionally ``prune(node, board) -> bool`` — if True, the node is not
+    pushed onto the frontier (hard prune; counted in ``pruned``).
   * a ``TieBreaker`` class with ``key(node, board) -> tuple``; among nodes of
     **equal score**, the **GREATER** key is expanded first (default: greater
     row ``i``, then greater column ``j``).
@@ -67,6 +69,7 @@ def best_score_search(board: Board, scorer, tiebreaker, max_expansions: int = 20
     solution = None
     status = "exhausted"
     t0 = time.perf_counter()
+    _prune = getattr(scorer, "prune", None)
 
     while frontier:
         entry = heapq.heappop(frontier)
@@ -105,6 +108,9 @@ def best_score_search(board: Board, scorer, tiebreaker, max_expansions: int = 20
 
         pushed = 0
         for child in board.successors(node):
+            if _prune is not None and _prune(child, board):
+                stats["pruned"] += 1
+                continue
             heapq.heappush(frontier, _Entry(scorer.score(child, board), tiebreaker.key(child, board),
                                             next(seq), child))
             pushed += 1

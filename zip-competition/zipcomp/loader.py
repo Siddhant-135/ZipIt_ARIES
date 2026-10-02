@@ -29,7 +29,11 @@ def load_score_file(path: str):
     cls = getattr(module, "Score", None)
     if cls is None or not callable(getattr(cls, "score", None)):
         raise ValueError(f"{path}: must define `class Score` with `score(self, node, board)`")
-    return cls()
+    scorer = cls()
+    prune = getattr(scorer, "prune", None)
+    if prune is not None and not callable(prune):
+        raise ValueError(f"{path}: `prune` must be callable if defined")
+    return scorer
 
 
 def load_tiebreaker_file(path: str):

@@ -1,0 +1,47 @@
+{
+ "summary": {
+  "submission": "bfs_chase_failfast",
+  "submission_id": "submission_07",
+  "tiebreaker": "toward_next_checkpoint",
+  "set": "set_01",
+  "runs": 1,
+  "boards": 1,
+  "solved": 1,
+  "avg_time_mean": 0.04102008300833404,
+  "avg_time_var": 0.0,
+  "total_expansions": 290,
+  "total_backtracks": 74,
+  "total_tiebreaks": 21,
+  "geomean_speed_vs_snake": 7.784159652932062,
+  "geomean_speed_vs_snake_feedback": 0.08674511507171517,
+  "evaluated_at": "2026-10-03T02:51:51",
+  "root": "/Users/siddhantagrawal/Desktop/ZipIt/zip-competition",
+  "total_time_ratio_vs_snake": 7.784159652932061,
+  "total_time_ratio_vs_snake_feedback": 0.08674511507171519
+ },
+ "rows": [
+  {
+   "board": "board_03",
+   "solved": true,
+   "status": "solved",
+   "time_mean": 0.04102008300833404,
+   "time_var": 0.0,
+   "time_std": 0.0,
+   "expansions": 290,
+   "backtracks": 74,
+   "tiebreaks": 21,
+   "tiebreak_fifo": 9,
+   "generated": 336,
+   "dead_ends": 36,
+   "duplicates": 9,
+   "snake_time_mean": 0.31930687511339784,
+   "snake_solved": false,
+   "speed_vs_snake": 7.784159652932061,
+   "speed_vs_snake_lower_bound": true,
+   "snake_feedback_time_mean": 0.003558291820809245,
+   "snake_feedback_solved": true,
+   "speed_vs_snake_feedback": 0.08674511507171519,
+   "speed_vs_snake_feedback_lower_bound": false
+  }
+ ]
+}
