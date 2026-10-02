@@ -1,0 +1,1370 @@
+{
+ "summary": {
+  "submission": "demo_smaller_ij",
+  "tiebreaker": "smaller_i_then_j",
+  "runs": 5,
+  "boards": 20,
+  "solved": 20,
+  "avg_time_mean": 0.009073587928432972,
+  "avg_time_var": 1.8333864209988716e-08,
+  "total_expansions": 6061,
+  "total_backtracks": 2088,
+  "total_tiebreaks": 625,
+  "avg_backtracks": 104.4,
+  "avg_tiebreaks": 31.25,
+  "baseline_solved": {
+   "snake": 16,
+   "snake_feedback": 20
+  },
+  "ratio_lower_bound_boards": {
+   "snake": 4,
+   "snake_feedback": 0
+  },
+  "geomean_speed_vs_snake": 58.65441525252969,
+  "geomean_speed_vs_snake_feedback": 1.5056385740088318,
+  "total_time_ratio_vs_snake": 88.4451703054282,
+  "total_time_ratio_vs_snake_feedback": 1.9193758362661748
+ },
+ "rows": [
+  {
+   "board": "board_01",
+   "submission": {
+    "expansions": 966,
+    "generated": 995,
+    "pruned": 795,
+    "dead_ends": 418,
+    "backtracks": 423,
+    "tiebreaks": 114,
+    "tiebreak_fifo": 0,
+    "duplicates": 11,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.03328660852275789,
+    "time_var": 2.3386343293195977e-07,
+    "time_std": 0.00048359428546247295,
+    "times": [
+     0.03314724983647466,
+     0.03412616695277393,
+     0.032884541898965836,
+     0.0330871669575572,
+     0.03318791696801782
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 2000000,
+     "backtracks": 552529,
+     "dead_ends": 552529,
+     "pruned": 0,
+     "status": "expansion_limit",
+     "solved": false,
+     "time_mean": 1.6680212502367795,
+     "time_var": 0.0004760285713461038,
+     "time_std": 0.02181807900219687,
+     "times": [
+      1.6488765000831336,
+      1.7049563750624657,
+      1.6680466670077294,
+      1.656403417000547,
+      1.6618232920300215
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 968,
+     "backtracks": 434,
+     "dead_ends": 434,
+     "pruned": 815,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.03276874176226556,
+     "time_var": 5.636924436565869e-08,
+     "time_std": 0.0002374220806194291,
+     "times": [
+      0.03308445890434086,
+      0.032793625025078654,
+      0.03281354205682874,
+      0.03241966594941914,
+      0.03273241687566042
+     ]
+    }
+   },
+   "speed_vs_snake": 50.11088014858473,
+   "speed_vs_snake_lower_bound": true,
+   "speed_vs_snake_feedback": 0.9844421891122291,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_02",
+   "submission": {
+    "expansions": 76,
+    "generated": 92,
+    "pruned": 29,
+    "dead_ends": 10,
+    "backtracks": 10,
+    "tiebreaks": 4,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0024320084601640703,
+    "time_var": 1.7275030835179652e-09,
+    "time_std": 4.156324197554812e-05,
+    "times": [
+     0.0024561670143157244,
+     0.0024615831207484007,
+     0.002468625083565712,
+     0.0023906670976430178,
+     0.002382999984547496
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 1491069,
+     "backtracks": 376660,
+     "dead_ends": 376660,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 1.2233468336518853,
+     "time_var": 0.0027816865784179327,
+     "time_std": 0.05274169677226864,
+     "times": [
+      1.1830725001636893,
+      1.2225910839624703,
+      1.195710042025894,
+      1.2011878329794854,
+      1.314172709127888
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 693,
+     "backtracks": 198,
+     "dead_ends": 198,
+     "pruned": 459,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.023837791616097094,
+     "time_var": 4.022741466099141e-08,
+     "time_std": 0.0002005677308566645,
+     "times": [
+      0.02395899989642203,
+      0.02409112500026822,
+      0.02372350008226931,
+      0.023840167094022036,
+      0.023575166007503867
+     ]
+    }
+   },
+   "speed_vs_snake": 503.0191521493946,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 9.801689429357054,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_03",
+   "submission": {
+    "expansions": 51,
+    "generated": 69,
+    "pruned": 11,
+    "dead_ends": 2,
+    "backtracks": 2,
+    "tiebreaks": 2,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0016700668260455132,
+    "time_var": 5.78193788002999e-10,
+    "time_std": 2.4045660481737635e-05,
+    "times": [
+     0.0016964999958872795,
+     0.001632041996344924,
+     0.0016693330835551023,
+     0.0016830000095069408,
+     0.001669459044933319
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 326256,
+     "backtracks": 89161,
+     "dead_ends": 89161,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.26814833311364056,
+     "time_var": 4.6144793673701315e-05,
+     "time_std": 0.006792995927696506,
+     "times": [
+      0.2665793339256197,
+      0.27911641681566834,
+      0.2695962078869343,
+      0.263393416069448,
+      0.2620562908705324
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 659,
+     "backtracks": 299,
+     "dead_ends": 299,
+     "pruned": 558,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.020256366394460202,
+     "time_var": 8.46291162099244e-08,
+     "time_std": 0.0002909108389351012,
+     "times": [
+      0.020403333008289337,
+      0.020499208010733128,
+      0.020486915949732065,
+      0.019867541966959834,
+      0.020024833036586642
+     ]
+    }
+   },
+   "speed_vs_snake": 160.56143917820262,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 12.129075363064645,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_04",
+   "submission": {
+    "expansions": 857,
+    "generated": 888,
+    "pruned": 548,
+    "dead_ends": 328,
+    "backtracks": 340,
+    "tiebreaks": 73,
+    "tiebreak_fifo": 0,
+    "duplicates": 12,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.024899058137089015,
+    "time_var": 1.4829216470003871e-08,
+    "time_std": 0.00012177527035487899,
+    "times": [
+     0.02472108299843967,
+     0.025049541844055057,
+     0.02492599980905652,
+     0.024853124981746078,
+     0.024945541052147746
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 2000000,
+     "backtracks": 588433,
+     "dead_ends": 588433,
+     "pruned": 0,
+     "status": "expansion_limit",
+     "solved": false,
+     "time_mean": 1.6183163916692138,
+     "time_var": 0.0005287816465341249,
+     "time_std": 0.022995252695591866,
+     "times": [
+      1.6037455829791725,
+      1.6573297081049532,
+      1.605897334171459,
+      1.6035221670754254,
+      1.6210871660150588
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 3804,
+     "backtracks": 1630,
+     "dead_ends": 1630,
+     "pruned": 2814,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.10928529161028563,
+     "time_var": 2.2374492534919234e-07,
+     "time_std": 0.00047301683410761646,
+     "times": [
+      0.10991612495854497,
+      0.10871625016443431,
+      0.1095820409245789,
+      0.10900383302941918,
+      0.10920820897445083
+     ]
+    }
+   },
+   "speed_vs_snake": 64.99508466380944,
+   "speed_vs_snake_lower_bound": true,
+   "speed_vs_snake_feedback": 4.389133557124275,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_05",
+   "submission": {
+    "expansions": 1340,
+    "generated": 1380,
+    "pruned": 825,
+    "dead_ends": 571,
+    "backtracks": 589,
+    "tiebreaks": 171,
+    "tiebreak_fifo": 0,
+    "duplicates": 21,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.04096724158152938,
+    "time_var": 5.0681388053360396e-08,
+    "time_std": 0.0002251252719117967,
+    "times": [
+     0.040906749898567796,
+     0.04072195803746581,
+     0.04131241701543331,
+     0.04104495816864073,
+     0.040850124787539244
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 2000000,
+     "backtracks": 543632,
+     "dead_ends": 543632,
+     "pruned": 0,
+     "status": "expansion_limit",
+     "solved": false,
+     "time_mean": 1.6001150418072938,
+     "time_var": 6.536263816532378e-05,
+     "time_std": 0.008084716331778362,
+     "times": [
+      1.5966180409304798,
+      1.5958567908965051,
+      1.5961942090652883,
+      1.5973638340365142,
+      1.614542334107682
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 4349,
+     "backtracks": 1542,
+     "dead_ends": 1542,
+     "pruned": 2512,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.09686485845595598,
+     "time_var": 2.411926152606661e-07,
+     "time_std": 0.0004911136480089574,
+     "times": [
+      0.09654408297501504,
+      0.09655941720120609,
+      0.09644425008445978,
+      0.09724037512205541,
+      0.09753616689704359
+     ]
+    }
+   },
+   "speed_vs_snake": 39.05840325184907,
+   "speed_vs_snake_lower_bound": true,
+   "speed_vs_snake_feedback": 2.364446682678991,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_06",
+   "submission": {
+    "expansions": 289,
+    "generated": 307,
+    "pruned": 196,
+    "dead_ends": 108,
+    "backtracks": 108,
+    "tiebreaks": 32,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.008356191776692867,
+    "time_var": 1.0546661472106422e-09,
+    "time_std": 3.2475623892554274e-05,
+    "times": [
+     0.008363249944522977,
+     0.008323000045493245,
+     0.008321792120113969,
+     0.008381374878808856,
+     0.00839154189452529
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 1457253,
+     "backtracks": 417157,
+     "dead_ends": 417157,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 1.214003616431728,
+     "time_var": 0.00048764597149895483,
+     "time_std": 0.022082707521926627,
+     "times": [
+      1.2146201671566814,
+      1.2005997910164297,
+      1.2025728330481797,
+      1.2001644158735871,
+      1.252060875063762
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 248,
+     "backtracks": 91,
+     "dead_ends": 91,
+     "pruned": 163,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.00868010837584734,
+     "time_var": 2.5979012124654987e-06,
+     "time_std": 0.0016118006118827164,
+     "times": [
+      0.007725416915491223,
+      0.007678041933104396,
+      0.007740583037957549,
+      0.00882458291016519,
+      0.01143191708251834
+     ]
+    }
+   },
+   "speed_vs_snake": 145.2819237368191,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 1.038763662660058,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_07",
+   "submission": {
+    "expansions": 1164,
+    "generated": 1215,
+    "pruned": 576,
+    "dead_ends": 375,
+    "backtracks": 395,
+    "tiebreaks": 138,
+    "tiebreak_fifo": 0,
+    "duplicates": 31,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.03229630864225328,
+    "time_var": 9.88202003339455e-09,
+    "time_std": 9.940834991787436e-05,
+    "times": [
+     0.03233991703018546,
+     0.03220766712911427,
+     0.032439749920740724,
+     0.03229374997317791,
+     0.032200459158048034
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 841281,
+     "backtracks": 233580,
+     "dead_ends": 233580,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.7185960918199271,
+     "time_var": 0.0001873699602564162,
+     "time_std": 0.01368831473397716,
+     "times": [
+      0.7099932921119034,
+      0.7177480419632047,
+      0.7011067909188569,
+      0.7303354172036052,
+      0.7337969169020653
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 575,
+     "backtracks": 178,
+     "dead_ends": 178,
+     "pruned": 293,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.014826500369235874,
+     "time_var": 1.3712009443617472e-08,
+     "time_std": 0.0001170982896699071,
+     "times": [
+      0.014706249814480543,
+      0.014871708815917373,
+      0.014703375054523349,
+      0.014967709081247449,
+      0.014883459080010653
+     ]
+    }
+   },
+   "speed_vs_snake": 22.250099842054006,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 0.45907724419744844,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_08",
+   "submission": {
+    "expansions": 68,
+    "generated": 86,
+    "pruned": 17,
+    "dead_ends": 7,
+    "backtracks": 7,
+    "tiebreaks": 3,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0020388917531818152,
+    "time_var": 4.696443800685218e-09,
+    "time_std": 6.853060484692382e-05,
+    "times": [
+     0.0021260827779769897,
+     0.0019798330031335354,
+     0.0019718341063708067,
+     0.0020234170369803905,
+     0.0020932918414473534
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 13144,
+     "backtracks": 3320,
+     "dead_ends": 3320,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.010547533258795738,
+     "time_var": 2.0463422584747223e-09,
+     "time_std": 4.523651465878779e-05,
+     "times": [
+      0.010477625066414475,
+      0.010595208033919334,
+      0.010574167128652334,
+      0.010532957967370749,
+      0.010557708097621799
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 55,
+     "backtracks": 3,
+     "dead_ends": 3,
+     "pruned": 19,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.0017041499726474286,
+     "time_var": 6.095457000363131e-10,
+     "time_std": 2.468897932350208e-05,
+     "times": [
+      0.0017070828471332788,
+      0.0017251248937100172,
+      0.0017271670512855053,
+      0.0016940829809755087,
+      0.0016672920901328325
+     ]
+    }
+   },
+   "speed_vs_snake": 5.173169807732886,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 0.8358217006802829,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_09",
+   "submission": {
+    "expansions": 66,
+    "generated": 84,
+    "pruned": 24,
+    "dead_ends": 8,
+    "backtracks": 8,
+    "tiebreaks": 6,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0018750333227217197,
+    "time_var": 5.379430142586931e-09,
+    "time_std": 7.33445985917636e-05,
+    "times": [
+     0.001857333118095994,
+     0.001831249799579382,
+     0.0018240418285131454,
+     0.0020032499451190233,
+     0.001859291922301054
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 2000000,
+     "backtracks": 502136,
+     "dead_ends": 502136,
+     "pruned": 0,
+     "status": "expansion_limit",
+     "solved": false,
+     "time_mean": 1.6392958583775907,
+     "time_var": 0.0005235489975898999,
+     "time_std": 0.02288119309804233,
+     "times": [
+      1.6300836249720305,
+      1.6264457500074059,
+      1.6243011669721454,
+      1.636228624964133,
+      1.6794201249722391
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 139,
+     "backtracks": 37,
+     "dead_ends": 37,
+     "pruned": 89,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.003972741775214672,
+     "time_var": 1.6244980484230159e-09,
+     "time_std": 4.03050623175677e-05,
+     "times": [
+      0.0039462498389184475,
+      0.004036832833662629,
+      0.003940625116229057,
+      0.003952084109187126,
+      0.0039879169780761
+     ]
+    }
+   },
+   "speed_vs_snake": 874.2755867389374,
+   "speed_vs_snake_lower_bound": true,
+   "speed_vs_snake_feedback": 2.11875795863084,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_10",
+   "submission": {
+    "expansions": 49,
+    "generated": 68,
+    "pruned": 11,
+    "dead_ends": 0,
+    "backtracks": 0,
+    "tiebreaks": 1,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0014560752082616092,
+    "time_var": 2.0997279218234936e-09,
+    "time_std": 4.5822788237115095e-05,
+    "times": [
+     0.0013929589185863733,
+     0.0014631249941885471,
+     0.001450875075533986,
+     0.0014516250230371952,
+     0.0015217920299619436
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 1570986,
+     "backtracks": 394075,
+     "dead_ends": 394075,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 1.3008261083625257,
+     "time_var": 0.00015275212760714228,
+     "time_std": 0.01235929316778036,
+     "times": [
+      1.3066627089865506,
+      1.2977958330884576,
+      1.281902207992971,
+      1.3151998748071492,
+      1.3025699169375002
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 175,
+     "backtracks": 59,
+     "dead_ends": 59,
+     "pruned": 108,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.005428591789677739,
+     "time_var": 1.010704593351077e-08,
+     "time_std": 0.0001005338049290425,
+     "times": [
+      0.0055224590469151735,
+      0.005281500052660704,
+      0.005380999995395541,
+      0.0055152918212115765,
+      0.005442708032205701
+     ]
+    }
+   },
+   "speed_vs_snake": 893.3783783844286,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 3.728235848585644,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_11",
+   "submission": {
+    "expansions": 65,
+    "generated": 81,
+    "pruned": 18,
+    "dead_ends": 5,
+    "backtracks": 5,
+    "tiebreaks": 3,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0018800998572260142,
+    "time_var": 2.151158797386631e-09,
+    "time_std": 4.638058642780006e-05,
+    "times": [
+     0.0018552090041339397,
+     0.0018669161945581436,
+     0.001884707948192954,
+     0.0019569580908864737,
+     0.0018367080483585596
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 164251,
+     "backtracks": 42286,
+     "dead_ends": 42286,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.13055625837296247,
+     "time_var": 6.948393399699266e-07,
+     "time_std": 0.0008335702369746215,
+     "times": [
+      0.13201387482695282,
+      0.13047841703519225,
+      0.13010762492194772,
+      0.13017395813949406,
+      0.13000741694122553
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 85,
+     "backtracks": 8,
+     "dead_ends": 8,
+     "pruned": 25,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.0027083498425781727,
+     "time_var": 3.888825275254887e-10,
+     "time_std": 1.9720104653005487e-05,
+     "times": [
+      0.002696624957025051,
+      0.0027377500664442778,
+      0.00271379086188972,
+      0.0027081251610070467,
+      0.002685458166524768
+     ]
+    }
+   },
+   "speed_vs_snake": 69.44112987997946,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 1.440535103584443,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_12",
+   "submission": {
+    "expansions": 111,
+    "generated": 122,
+    "pruned": 34,
+    "dead_ends": 15,
+    "backtracks": 15,
+    "tiebreaks": 6,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0032153583597391844,
+    "time_var": 2.795747666115315e-09,
+    "time_std": 5.2874830175758624e-05,
+    "times": [
+     0.0032095001079142094,
+     0.0032637089025229216,
+     0.0032258748542517424,
+     0.003128458047285676,
+     0.0032492498867213726
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 299003,
+     "backtracks": 93867,
+     "dead_ends": 93867,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.24387718322686852,
+     "time_var": 4.360805665408631e-06,
+     "time_std": 0.0020882542147470052,
+     "times": [
+      0.24062091601081192,
+      0.24361379188485444,
+      0.24487833306193352,
+      0.24627591716125607,
+      0.2439969580154866
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 102,
+     "backtracks": 12,
+     "dead_ends": 12,
+     "pruned": 29,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.0033400331158190966,
+     "time_var": 1.4424170909527493e-08,
+     "time_std": 0.00012010066989624784,
+     "times": [
+      0.003438916988670826,
+      0.003221999853849411,
+      0.003351041814312339,
+      0.0034741659183055162,
+      0.003214041003957391
+     ]
+    }
+   },
+   "speed_vs_snake": 75.84759020349158,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 1.0387747622912007,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_13",
+   "submission": {
+    "expansions": 223,
+    "generated": 241,
+    "pruned": 101,
+    "dead_ends": 43,
+    "backtracks": 47,
+    "tiebreaks": 19,
+    "tiebreak_fifo": 0,
+    "duplicates": 4,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.006908516585826874,
+    "time_var": 5.891901635725555e-09,
+    "time_std": 7.675872351547774e-05,
+    "times": [
+     0.0069815421011298895,
+     0.006967457942664623,
+     0.006789499893784523,
+     0.006918041035532951,
+     0.006886041956022382
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 1347497,
+     "backtracks": 348497,
+     "dead_ends": 348497,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 1.0696713003795595,
+     "time_var": 0.0001504635048227541,
+     "time_std": 0.012266356623820867,
+     "times": [
+      1.0909949589986354,
+      1.0665495831053704,
+      1.0670197089202702,
+      1.0597197918687016,
+      1.0640724590048194
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 252,
+     "backtracks": 50,
+     "dead_ends": 50,
+     "pruned": 108,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.00748591679148376,
+     "time_var": 1.7947385140928193e-09,
+     "time_std": 4.236435428627255e-05,
+     "times": [
+      0.007466041017323732,
+      0.007471167016774416,
+      0.007561541860923171,
+      0.007463583955541253,
+      0.007467250106856227
+     ]
+    }
+   },
+   "speed_vs_snake": 154.8337167741679,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 1.0835780298829198,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_14",
+   "submission": {
+    "expansions": 58,
+    "generated": 69,
+    "pruned": 18,
+    "dead_ends": 3,
+    "backtracks": 3,
+    "tiebreaks": 2,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0016672253608703614,
+    "time_var": 1.4960381455951087e-09,
+    "time_std": 3.867865232392552e-05,
+    "times": [
+     0.0016477920580655336,
+     0.00163658382371068,
+     0.0017090840265154839,
+     0.0017092919442802668,
+     0.0016333749517798424
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 91161,
+     "backtracks": 23298,
+     "dead_ends": 23298,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.07124443314969539,
+     "time_var": 8.2357635868707e-08,
+     "time_std": 0.0002869802011789437,
+     "times": [
+      0.07162329088896513,
+      0.07104950002394617,
+      0.07100866711698472,
+      0.07105708285234869,
+      0.07148362486623228
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 149,
+     "backtracks": 34,
+     "dead_ends": 34,
+     "pruned": 67,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.004301633220165968,
+     "time_var": 6.9240879168230764e-09,
+     "time_std": 8.321110452832047e-05,
+     "times": [
+      0.004376291064545512,
+      0.004256417043507099,
+      0.004381000064313412,
+      0.004309915937483311,
+      0.004184541990980506
+     ]
+    }
+   },
+   "speed_vs_snake": 42.732335304990094,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 2.5801150349106585,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_15",
+   "submission": {
+    "expansions": 49,
+    "generated": 64,
+    "pruned": 11,
+    "dead_ends": 0,
+    "backtracks": 0,
+    "tiebreaks": 0,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.00151478317566216,
+    "time_var": 7.539328257928852e-09,
+    "time_std": 8.682930529451938e-05,
+    "times": [
+     0.001506082946434617,
+     0.0014947080053389072,
+     0.0014957499224692583,
+     0.0016573751345276833,
+     0.0014199998695403337
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 172,
+     "backtracks": 34,
+     "dead_ends": 34,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.00014343331567943097,
+     "time_var": 5.704569348906167e-11,
+     "time_std": 7.552859954286302e-06,
+     "times": [
+      0.00015083281323313713,
+      0.00014945887960493565,
+      0.0001461249776184559,
+      0.00013541593216359615,
+      0.00013533397577703
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 49,
+     "backtracks": 0,
+     "dead_ends": 0,
+     "pruned": 11,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.0014903667848557233,
+     "time_var": 3.655331546508541e-10,
+     "time_std": 1.9118921377809317e-05,
+     "times": [
+      0.001466791843995452,
+      0.001500957878306508,
+      0.0015095421113073826,
+      0.0015015420503914356,
+      0.0014730000402778387
+     ]
+    }
+   },
+   "speed_vs_snake": 0.09468900763089852,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 0.9838812635374278,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_16",
+   "submission": {
+    "expansions": 252,
+    "generated": 269,
+    "pruned": 137,
+    "dead_ends": 60,
+    "backtracks": 67,
+    "tiebreaks": 25,
+    "tiebreak_fifo": 0,
+    "duplicates": 7,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.006207624776288867,
+    "time_var": 9.836267208010972e-09,
+    "time_std": 9.917795726879523e-05,
+    "times": [
+     0.006266667041927576,
+     0.006039708154276013,
+     0.006194707937538624,
+     0.006262207869440317,
+     0.006274832878261805
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 13536,
+     "backtracks": 3882,
+     "dead_ends": 3882,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.011465083202347159,
+     "time_var": 1.2663969971873868e-08,
+     "time_std": 0.0001125343057555067,
+     "times": [
+      0.011594499927014112,
+      0.01136370818130672,
+      0.011477499967440963,
+      0.011338416952639818,
+      0.011551290983334184
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 126,
+     "backtracks": 20,
+     "dead_ends": 20,
+     "pruned": 55,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.003521366836503148,
+     "time_var": 2.3473373378130482e-09,
+     "time_std": 4.844932752694353e-05,
+     "times": [
+      0.003552250098437071,
+      0.0034912920091301203,
+      0.003588791936635971,
+      0.00346912513487041,
+      0.0035053750034421682
+     ]
+    }
+   },
+   "speed_vs_snake": 1.8469356018649992,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 0.5672647692807785,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_17",
+   "submission": {
+    "expansions": 49,
+    "generated": 63,
+    "pruned": 11,
+    "dead_ends": 0,
+    "backtracks": 0,
+    "tiebreaks": 4,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0014595163986086846,
+    "time_var": 1.136293381202901e-09,
+    "time_std": 3.370895105462199e-05,
+    "times": [
+     0.0014931659679859877,
+     0.0014032500330358744,
+     0.0014725001528859138,
+     0.0014683329500257969,
+     0.00146033288910985
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 1714054,
+     "backtracks": 487794,
+     "dead_ends": 487794,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 1.4181669917423279,
+     "time_var": 8.781494201762011e-05,
+     "time_std": 0.009370962704953004,
+     "times": [
+      1.4227748338598758,
+      1.421512583969161,
+      1.405616874806583,
+      1.4117830409668386,
+      1.4291476251091808
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 61,
+     "backtracks": 3,
+     "dead_ends": 3,
+     "pruned": 16,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.0017458249349147081,
+     "time_var": 2.4846980903976343e-09,
+     "time_std": 4.9846746036202145e-05,
+     "times": [
+      0.0018247500993311405,
+      0.0017469997983425856,
+      0.001727208960801363,
+      0.0017422079108655453,
+      0.0016879579052329063
+     ]
+    }
+   },
+   "speed_vs_snake": 971.6691042966191,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 1.1961667142479202,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_18",
+   "submission": {
+    "expansions": 53,
+    "generated": 65,
+    "pruned": 17,
+    "dead_ends": 2,
+    "backtracks": 2,
+    "tiebreaks": 1,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.0015124084427952766,
+    "time_var": 1.0297318334226858e-09,
+    "time_std": 3.208943491903037e-05,
+    "times": [
+     0.0015666249673813581,
+     0.0015037499833852053,
+     0.0015133330598473549,
+     0.0014925841242074966,
+     0.0014857500791549683
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 1780367,
+     "backtracks": 464292,
+     "dead_ends": 464292,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 1.4294446498155593,
+     "time_var": 9.811887786898884e-05,
+     "time_std": 0.009905497355962942,
+     "times": [
+      1.4410435419995338,
+      1.434801457915455,
+      1.4256933750584722,
+      1.430842291098088,
+      1.4148425830062479
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 101,
+     "backtracks": 25,
+     "dead_ends": 25,
+     "pruned": 53,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.003146116994321346,
+     "time_var": 2.5827549369106166e-09,
+     "time_std": 5.082081204497441e-05,
+     "times": [
+      0.0031690839678049088,
+      0.0032170831691473722,
+      0.003091542050242424,
+      0.0031489587854593992,
+      0.003103916998952627
+     ]
+    }
+   },
+   "speed_vs_snake": 945.1445848673119,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 2.0802032739956164,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_19",
+   "submission": {
+    "expansions": 75,
+    "generated": 84,
+    "pruned": 30,
+    "dead_ends": 4,
+    "backtracks": 4,
+    "tiebreaks": 4,
+    "tiebreak_fifo": 0,
+    "duplicates": 0,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.002536366553977132,
+    "time_var": 5.083477554906121e-09,
+    "time_std": 7.12985101871429e-05,
+    "times": [
+     0.002633207943290472,
+     0.002491750055924058,
+     0.00245608389377594,
+     0.0025829998776316643,
+     0.002517790999263525
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 506815,
+     "backtracks": 125565,
+     "dead_ends": 125565,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.4042447584681213,
+     "time_var": 1.0118584613771604e-07,
+     "time_std": 0.00031809722749140087,
+     "times": [
+      0.4046641669701785,
+      0.40412670909427106,
+      0.4039252500515431,
+      0.4044911661185324,
+      0.40401650010608137
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 49,
+     "backtracks": 0,
+     "dead_ends": 0,
+     "pruned": 13,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.0013919247314333916,
+     "time_var": 1.6794688549484452e-10,
+     "time_std": 1.2959432298324048e-05,
+     "times": [
+      0.0013741659931838512,
+      0.001392291858792305,
+      0.0014100410044193268,
+      0.001395291881635785,
+      0.0013878329191356897
+     ]
+    }
+   },
+   "speed_vs_snake": 159.37947053995336,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 0.5487868972451138,
+   "speed_vs_snake_feedback_lower_bound": false
+  },
+  {
+   "board": "board_20",
+   "submission": {
+    "expansions": 200,
+    "generated": 215,
+    "pruned": 131,
+    "dead_ends": 61,
+    "backtracks": 63,
+    "tiebreaks": 17,
+    "tiebreak_fifo": 0,
+    "duplicates": 3,
+    "status": "solved",
+    "solved": true,
+    "time_mean": 0.005292374826967716,
+    "time_var": 4.925317346934346e-09,
+    "time_std": 7.01806052049592e-05,
+    "times": [
+     0.005296790972352028,
+     0.00531224999576807,
+     0.005396750057116151,
+     0.005235624965280294,
+     0.005220458144322038
+    ]
+   },
+   "baselines": {
+    "snake": {
+     "expansions": 12115,
+     "backtracks": 3500,
+     "dead_ends": 3500,
+     "pruned": 0,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.010269441828131675,
+     "time_var": 8.456048878241517e-09,
+     "time_std": 9.195677722844313e-05,
+     "times": [
+      0.010383583139628172,
+      0.010180542012676597,
+      0.010340499924495816,
+      0.010181250050663948,
+      0.010261334013193846
+     ]
+    },
+    "snake_feedback": {
+     "expansions": 49,
+     "backtracks": 0,
+     "dead_ends": 0,
+     "pruned": 11,
+     "status": "solved",
+     "solved": true,
+     "time_mean": 0.0015558329876512289,
+     "time_var": 2.7487169990049897e-09,
+     "time_std": 5.242820804686147e-05,
+     "times": [
+      0.0015804159920662642,
+      0.0014949580654501915,
+      0.001535707851871848,
+      0.0015356249641627073,
+      0.0016324580647051334
+     ]
+    }
+   },
+   "speed_vs_snake": 1.9404222421667714,
+   "speed_vs_snake_lower_bound": false,
+   "speed_vs_snake_feedback": 0.293976341154704,
+   "speed_vs_snake_feedback_lower_bound": false
+  }
+ ]
+}

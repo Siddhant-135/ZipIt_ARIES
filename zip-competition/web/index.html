@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zip AI Search Competition</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f6f5f2; color: #222; }
+  header { background: #4f46e5; color: #fff; padding: 12px 24px; font-size: 20px; font-weight: 600; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; padding: 20px; }
+  @media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); } }
+  section { overflow-x: auto; }
+  section { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px #0002; margin-bottom: 20px; }
+  h2 { margin: 0 0 10px; font-size: 16px; }
+  label { display: block; font-size: 13px; margin: 8px 0 4px; }
+  input[type=text], select { padding: 6px; width: 100%; box-sizing: border-box; }
+  button { background: #4f46e5; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; margin-top: 10px; }
+  button:disabled { opacity: .5; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 4px 6px; border-bottom: 1px solid #eee; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  pre { background: #111; color: #ddd; padding: 8px; font-size: 11px; max-height: 260px; overflow: auto; }
+  canvas { width: 100%; border-radius: 8px; background: #fff; border: 1px solid #ddd; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 13px; margin-top: 8px; }
+  .stats div { background: #f1f0ff; border-radius: 6px; padding: 6px; text-align: center; }
+  .stats b { display: block; font-size: 16px; }
+  .row { display: flex; gap: 8px; align-items: end; }
+  .row > * { flex: 1; }
+  .legend { font-size: 12px; color: #555; margin-top: 6px; }
+</style>
+</head>
+<body>
+<header>Zip AI Search Competition: Best Cost Search</header>
+<main>
+  <div>
+    <section>
+      <h2>Submit a Search class</h2>
+      <label>Team / algorithm name</label>
+      <input id="name" type="text" placeholder="team_alpha">
+      <label>Search class (.py, must define <code>class Search</code> with <code>cost(node, board)</code>)</label>
+      <input id="searchFile" type="file" accept=".py">
+      <label>Tie-breaker (.py, optional; must define <code>class TieBreaker</code> with <code>key(node, board)</code>; default: greater i, then greater j)</label>
+      <input id="tbFile" type="file" accept=".py">
+      <button id="submitBtn">Submit &amp; benchmark (5 runs × 20 boards)</button>
+      <pre id="log" hidden></pre>
+    </section>
+    <section>
+      <h2>Leaderboard</h2>
+      <table id="board"><thead><tr>
+        <th>Algorithm</th><th>Tie-breaker</th><th>Solved</th><th>Avg time (ms)</th><th>Avg var (ms²)</th>
+        <th>Backtracks</th><th>Tie-breaks</th><th>× snake</th><th>× snake+feedback</th>
+      </tr></thead><tbody></tbody></table>
+      <div class="legend">× = speed ratio (baseline time / your time, geometric mean over boards; &gt;1 = faster than the baseline).</div>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2>Replay a match</h2>
+      <div class="row">
+        <div><label>Algorithm</label><select id="algo"></select></div>
+        <div><label>Board</label><select id="boardSel"></select></div>
+      </div>
+      <button id="recordBtn">Record match</button>
+      <label>Stored replays</label>
+      <select id="replaySel"></select>
+      <div class="row">
+        <div><label>Speed: <span id="fpsVal">30</span> steps/s</label><input id="fps" type="range" min="1" max="200" value="30"></div>
+        <button id="playBtn">▶ Stream</button>
+      </div>
+      <canvas id="cv" width="700" height="700"></canvas>
+      <div class="stats">
+        <div><b id="sExp">0</b>expansions</div>
+        <div><b id="sBt">0</b>backtracks</div>
+        <div><b id="sTie">0</b>tie-breaks</div>
+      </div>
+      <div class="legend" id="status">Select a replay and press Stream.</div>
+    </section>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
