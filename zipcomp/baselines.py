@@ -76,3 +76,13 @@ def snake_feedback(board: Board, max_expansions: int = 2_000_000, time_limit: fl
 
 
 BASELINES = {"snake": snake, "snake_feedback": snake_feedback}
+
+
+def time_baselines(board: Board, time_limit: float, max_expansions: int) -> dict:
+    """One run of each baseline on ``board``; cached per suite in ``baselines.json``."""
+    out = {}
+    for name, fn in BASELINES.items():
+        st = fn(board, max_expansions=max_expansions, time_limit=time_limit)
+        out[name] = {"solved": st["status"] == "solved", "status": st["status"],
+                     "time": st["elapsed"], "expansions": st["expansions"], "backtracks": st["backtracks"]}
+    return out

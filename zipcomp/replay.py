@@ -15,12 +15,10 @@ class Recorder:
     def _write(self, obj):
         self.f.write(json.dumps(obj, separators=(",", ":")) + "\n")
 
-    def expand(self, node, score, tie, backtrack):
+    def expand(self, node, cost, tie, backtrack):
         p = node.parent.eid if node.parent is not None else -1
-        # ``s`` is the node score (higher was better). ``f`` is the same value
-        # kept for older replay viewers that expected a cost field.
         self._write({"type": "expand", "e": node.eid, "p": p, "c": list(self.board.rc(node.head)),
-                     "s": score, "f": score, "tie": tie, "bt": backtrack})
+                     "cost": cost, "tie": tie, "bt": backtrack})
 
     def finish(self, status, solution, stats):
         sol = [list(self.board.rc(c)) for c in solution] if solution else None

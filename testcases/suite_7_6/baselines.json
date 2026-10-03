@@ -1,0 +1,164 @@
+{
+ "boards": {
+  "board_01": {
+   "snake": {
+    "solved": false,
+    "status": "expansion_limit",
+    "time": 0.3246845828834921,
+    "expansions": 400000,
+    "backtracks": 114895
+   },
+   "snake_feedback": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.00750237493775785,
+    "expansions": 255,
+    "backtracks": 96
+   }
+  },
+  "board_02": {
+   "snake": {
+    "solved": false,
+    "status": "expansion_limit",
+    "time": 0.32227558293379843,
+    "expansions": 400000,
+    "backtracks": 104286
+   },
+   "snake_feedback": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.0017753338906913996,
+    "expansions": 55,
+    "backtracks": 2
+   }
+  },
+  "board_03": {
+   "snake": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.23533524991944432,
+    "expansions": 302867,
+    "backtracks": 72546
+   },
+   "snake_feedback": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.016046582954004407,
+    "expansions": 801,
+    "backtracks": 201
+   }
+  },
+  "board_04": {
+   "snake": {
+    "solved": false,
+    "status": "expansion_limit",
+    "time": 0.3242313750088215,
+    "expansions": 400000,
+    "backtracks": 112304
+   },
+   "snake_feedback": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.033445582957938313,
+    "expansions": 1098,
+    "backtracks": 506
+   }
+  },
+  "board_05": {
+   "snake": {
+    "solved": false,
+    "status": "expansion_limit",
+    "time": 0.31261495780199766,
+    "expansions": 400000,
+    "backtracks": 99274
+   },
+   "snake_feedback": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.010624417103827,
+    "expansions": 378,
+    "backtracks": 107
+   }
+  },
+  "board_06": {
+   "snake": {
+    "solved": false,
+    "status": "expansion_limit",
+    "time": 0.3285892498679459,
+    "expansions": 400000,
+    "backtracks": 107598
+   },
+   "snake_feedback": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.0020547090098261833,
+    "expansions": 76,
+    "backtracks": 15
+   }
+  },
+  "board_07": {
+   "snake": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.0199628749396652,
+    "expansions": 22326,
+    "backtracks": 5266
+   },
+   "snake_feedback": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.001582833006978035,
+    "expansions": 49,
+    "backtracks": 0
+   }
+  },
+  "board_08": {
+   "snake": {
+    "solved": false,
+    "status": "expansion_limit",
+    "time": 0.330743458122015,
+    "expansions": 400000,
+    "backtracks": 109502
+   },
+   "snake_feedback": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.03503924980759621,
+    "expansions": 1104,
+    "backtracks": 356
+   }
+  },
+  "board_09": {
+   "snake": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.0982117080129683,
+    "expansions": 118515,
+    "backtracks": 32256
+   },
+   "snake_feedback": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.0014484580606222153,
+    "expansions": 49,
+    "backtracks": 0
+   }
+  },
+  "board_10": {
+   "snake": {
+    "solved": false,
+    "status": "expansion_limit",
+    "time": 0.3265405409038067,
+    "expansions": 400000,
+    "backtracks": 102051
+   },
+   "snake_feedback": {
+    "solved": true,
+    "status": "solved",
+    "time": 0.0017897910438477993,
+    "expansions": 60,
+    "backtracks": 4
+   }
+  }
+ }
+}

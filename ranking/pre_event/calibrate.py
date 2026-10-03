@@ -1,6 +1,6 @@
 """All-day Mac mini calibration. Writes CSVs only — never invents Bref.
 
-  caffeinate -i -d python3 ranking/pre_event/calibrate.py --set set_01 --hours 8
+  caffeinate -i -d python3 ranking/pre_event/calibrate.py --set suite_8_8 --hours 8
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def suggest_from_measurements(baseline_times: list[float],
 
 def main():
     ap = argparse.ArgumentParser(description="Pre-event all-day calibration")
-    ap.add_argument("--set", dest="set_name", default="set_01")
+    ap.add_argument("--set", dest="set_name", default="suite_8_8")
     ap.add_argument("--hours", type=float, default=None)
     ap.add_argument("--minutes", type=float, default=None)
     ap.add_argument("--cycle-sleep", type=float, default=None)

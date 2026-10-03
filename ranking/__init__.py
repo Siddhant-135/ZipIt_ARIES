@@ -31,6 +31,19 @@ def ensure_dir(path: str) -> str:
     return path
 
 
+def accepted_submissions(subs: list[str]) -> list[str]:
+    """Drop submissions that fail the contract, printing why."""
+    from zipcomp.loader import validate_submission
+    ok = []
+    for s in subs:
+        problems = validate_submission(s)
+        if problems:
+            print(f"REJECTED {s}: " + "; ".join(problems))
+        else:
+            ok.append(s)
+    return ok
+
+
 def condition(set_name: str, probe_boards: list[str], warmup: bool = True,
               warmup_limit: float = 2.0) -> None:
     from zipcomp.isolate import dummy_warmup, touch_boards
@@ -63,7 +76,7 @@ def suite_time(set_name: str, submission: str, board_ids: list[str],
     total = 0.0
     solved = 0
     for bid in board_ids:
-        st = run_isolated("score", set_name, bid, submission=submission,
+        st = run_isolated("cost", set_name, bid, submission=submission,
                           max_expansions=max_expansions, time_limit=time_limit)
         elapsed = float(st.get("elapsed", st.get("wall", 0.0)))
         total += elapsed

@@ -1,13 +1,18 @@
 """Zip AI Search CLI.
 
-  python3 cli.py generate
-  python3 cli.py run submission_01 --set set_01
-  python3 cli.py rank --set set_01 --mode in-event
-  python3 cli.py rank --set set_01 --mode post-event
-  python3 cli.py record submission_01 board_01 --set set_01
-  python3 cli.py visualise
-  python3 cli.py calibrate --set set_01 --hours 8
-  python3 cli.py summarize --set set_01
+Everyday:
+  python3 cli.py generate                         # (re)build every testcases/suite_N_K from testcases/suites.json
+  python3 cli.py check                            # contract check for every submission
+  python3 cli.py check --game                     # + rules / engine completeness / validator self-test
+  python3 cli.py arena                            # every submission x every suite -> arena/output/
+  python3 cli.py record submission_01 board_01 --suite suite_6_8   # full search replay
+  python3 cli.py visualise                        # http://localhost:8000
+  python3 cli.py list
+
+Mac mini (event timing, see README):
+  python3 cli.py calibrate --suite suite_8_8 --hours 8
+  python3 cli.py rank --suite suite_8_8 --mode in-event
+  python3 cli.py rank --suite suite_8_8 --mode post-event
 """
 
 from __future__ import annotations
@@ -22,45 +27,60 @@ if ROOT not in sys.path:
 
 
 def cmd_generate(args):
-    from zipcomp.factory import generate_set
-    from zipcomp.paths import next_set_name
-    name = args.name or next_set_name()
-    generate_set(args.config, out_name=name, time_baselines=not args.skip_baselines)
+    from zipcomp.factory import generate_suites
+    only = args.suites.split(",") if args.suites else None
+    generate_suites(only, time_baselines_too=not args.skip_baselines)
 
 
-def cmd_run(args):
-    from zipcomp.eval import evaluate_submission, print_eval_table
-    boards = args.boards.split(",") if args.boards else None
-    result = evaluate_submission(
-        args.submission,
-        args.set,
+def cmd_check(args):
+    from zipcomp.loader import validate_submission
+    from zipcomp.paths import list_submissions
+    failed = 0
+    for s in args.submissions or list_submissions():
+        problems = validate_submission(s)
+        if problems:
+            failed += 1
+            print(f"REJECTED  {s}")
+            for p in problems:
+                print(f"            - {p}")
+        else:
+            print(f"accepted  {s}")
+    if args.game:
+        from zipcomp.selfcheck import run
+        print(f"\ngame/engine self-check on {args.suite}:")
+        problems = run(args.suite)
+        for p in problems:
+            print(f"  - {p}")
+        failed += bool(problems)
+    if failed:
+        raise SystemExit(1)
+
+
+def cmd_arena(args):
+    if args.stability:
+        from arena.stability import run_stability
+        run_stability(extra=args.extra, workers=args.workers, max_expansions=args.max_expansions,
+                      time_limit=args.time_limit,
+                      suites=args.suites.split(",") if args.suites else None,
+                      submissions=args.submissions.split(",") if args.submissions else None)
+        return
+    from arena.run import run_arena
+    run_arena(
+        submissions=args.submissions.split(",") if args.submissions else None,
+        suites=args.suites.split(",") if args.suites else None,
+        boards=args.boards.split(",") if args.boards else None,
         runs=args.runs,
-        max_expansions=args.max_expansions,
         time_limit=args.time_limit,
-        boards_filter=boards,
-        fresh_baselines=args.fresh_baselines,
+        max_expansions=args.max_expansions,
+        replays=not args.no_replays,
     )
-    print_eval_table(result)
-
-
-def cmd_rank(args):
-    if args.mode in ("in-event", "during", "during-event"):
-        from ranking.during_event.rank import main as rank_main
-        sys.argv = ["rank.py", "--set", args.set] + (["--only", args.only] if args.only else [])
-        rank_main()
-    elif args.mode in ("post-event", "post"):
-        from ranking.post_event.rank import main as rank_main
-        sys.argv = ["rank.py", "--set", args.set] + (["--only", args.only] if args.only else [])
-        rank_main()
-    else:
-        raise SystemExit("mode must be in-event or post-event")
 
 
 def cmd_record(args):
     from zipcomp.record import record_match
-    info = record_match(args.submission, args.board, args.set,
+    info = record_match(args.submission, args.board, args.suite, path_only=args.path_only,
                         max_expansions=args.max_expansions, time_limit=args.time_limit)
-    print(f"{args.submission} vs {args.board} ({args.set}): {info['status']}, "
+    print(f"{args.submission} vs {args.board} ({args.suite}): {info['status']}, "
           f"{info['expansions']} expansions -> {info['path']}")
 
 
@@ -70,9 +90,28 @@ def cmd_visualise(args):
     vis_main()
 
 
+def cmd_list(_args):
+    from zipcomp.factory import suite_weights
+    from zipcomp.paths import list_suites, list_submissions
+    weights = suite_weights()
+    print("suites:", ", ".join(f"{s} (w={weights.get(s, '?')})" for s in list_suites()) or "(none)")
+    print("submissions:", ", ".join(list_submissions()) or "(none)")
+
+
+def cmd_rank(args):
+    if args.mode in ("in-event", "during", "during-event"):
+        from ranking.during_event.rank import main as rank_main
+    elif args.mode in ("post-event", "post"):
+        from ranking.post_event.rank import main as rank_main
+    else:
+        raise SystemExit("mode must be in-event or post-event")
+    sys.argv = ["rank.py", "--set", args.suite] + (["--only", args.only] if args.only else [])
+    rank_main()
+
+
 def cmd_calibrate(args):
     from ranking.pre_event.calibrate import main as cal_main
-    argv = ["calibrate.py", "--set", args.set]
+    argv = ["calibrate.py", "--set", args.suite]
     if args.hours is not None:
         argv += ["--hours", str(args.hours)]
     if args.minutes is not None:
@@ -85,71 +124,71 @@ def cmd_calibrate(args):
     cal_main()
 
 
-def cmd_summarize(args):
-    from ranking.summarize import build_summary, write_summary
-    payload = build_summary(args.set)
-    json_path, md_path = write_summary(payload)
-    print(f"wrote {md_path}\nwrote {json_path}")
-
-
-def cmd_list(_args):
-    from zipcomp.paths import list_sets, list_submissions
-    print("sets:", ", ".join(list_sets()) or "(none)")
-    print("submissions:", ", ".join(list_submissions()) or "(none)")
-
-
 def main():
+    from zipcomp.engine import engine_config
+    cfg = engine_config()
+    max_exp = int(cfg.get("max_expansions", 200_000))
+    tl = float(cfg.get("time_limit", 10.0))
+
     ap = argparse.ArgumentParser(description="Zip AI Search competition")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    g = sub.add_parser("generate", help="create the next testcases/set_NN")
-    g.add_argument("--config", default=os.path.join(ROOT, "testcases", "config.json"))
-    g.add_argument("--name")
+    g = sub.add_parser("generate", help="(re)build testcases/suite_N_K/ from testcases/suites.json")
+    g.add_argument("--suites", help="comma-separated suite names (default: all in suites.json)")
     g.add_argument("--skip-baselines", action="store_true")
     g.set_defaults(func=cmd_generate)
 
-    r = sub.add_parser("run", help="evaluate a submission folder on a set")
-    r.add_argument("submission")
-    r.add_argument("--set", default="set_01")
-    r.add_argument("--runs", type=int, default=5)
-    r.add_argument("--max-expansions", type=int, default=200_000)
-    r.add_argument("--time-limit", type=float, default=20.0)
-    r.add_argument("--boards", help="comma-separated board ids")
-    r.add_argument("--fresh-baselines", action="store_true")
-    r.set_defaults(func=cmd_run)
+    ch = sub.add_parser("check", help="validate submissions against the Cost contract")
+    ch.add_argument("submissions", nargs="*", help="submission_NN (default: all)")
+    ch.add_argument("--game", action="store_true",
+                    help="also self-check game rules, engine completeness and the validator")
+    ch.add_argument("--suite", default="suite_6_8", help="suite for --game (keep it small)")
+    ch.set_defaults(func=cmd_check)
 
-    k = sub.add_parser("rank", help="build a leaderboard")
-    k.add_argument("--set", default="set_01")
+    a = sub.add_parser("arena", help="run submissions against each other -> arena/output/")
+    a.add_argument("--submissions", help="comma-separated submission_NN (default: all accepted)")
+    a.add_argument("--suites", help="comma-separated suite_N_K (default: all)")
+    a.add_argument("--boards", help="comma-separated board ids (default: all)")
+    a.add_argument("--runs", type=int, default=int(cfg.get("arena_runs", 1)),
+                   help="timed runs per board; the median time is reported")
+    a.add_argument("--time-limit", type=float, default=tl)
+    a.add_argument("--max-expansions", type=int, default=max_exp)
+    a.add_argument("--no-replays", action="store_true", help="don't refresh path replays in submissions/*/logs/")
+    a.add_argument("--stability", action="store_true",
+                   help="difficulty + ladder-reliability study on committed and extra boards -> arena/output/stability.md")
+    a.add_argument("--extra", type=int, default=40, help="--stability: extra boards per suite (fresh seeds)")
+    a.add_argument("--workers", type=int, help="--stability: parallel processes (default: cores - 2)")
+    a.set_defaults(func=cmd_arena)
+
+    rec = sub.add_parser("record", help="write a full search replay into submissions/<id>/logs/")
+    rec.add_argument("submission")
+    rec.add_argument("board")
+    rec.add_argument("--suite", required=True)
+    rec.add_argument("--max-expansions", type=int, default=max_exp)
+    rec.add_argument("--time-limit", type=float, default=tl)
+    rec.add_argument("--path-only", action="store_true", help="header + final path only")
+    rec.set_defaults(func=cmd_record)
+
+    v = sub.add_parser("visualise", help="local replay viewer")
+    v.add_argument("--port", type=int, default=8000)
+    v.set_defaults(func=cmd_visualise)
+
+    ls = sub.add_parser("list", help="show suites (with weights) and submissions")
+    ls.set_defaults(func=cmd_list)
+
+    k = sub.add_parser("rank", help="[Mac mini] timed leaderboard on one suite")
+    k.add_argument("--suite", required=True)
     k.add_argument("--mode", default="in-event", help="in-event | post-event")
     k.add_argument("--only", help="comma-separated submission_NN")
     k.set_defaults(func=cmd_rank)
 
-    rec = sub.add_parser("record", help="write a replay JSONL into the submission logs/")
-    rec.add_argument("submission")
-    rec.add_argument("board")
-    rec.add_argument("--set", default="set_01")
-    rec.add_argument("--max-expansions", type=int, default=200_000)
-    rec.add_argument("--time-limit", type=float, default=20.0)
-    rec.set_defaults(func=cmd_record)
-
-    v = sub.add_parser("visualise", help="local replay server")
-    v.add_argument("--port", type=int, default=8000)
-    v.set_defaults(func=cmd_visualise)
-
-    c = sub.add_parser("calibrate", help="Mac mini all-day pre-event calibration")
-    c.add_argument("--set", default="set_01")
+    c = sub.add_parser("calibrate", help="[Mac mini] all-day pre-event calibration")
+    c.add_argument("--suite", required=True)
     c.add_argument("--hours", type=float)
     c.add_argument("--minutes", type=float)
     c.add_argument("--cycle-sleep", type=float)
     c.add_argument("--purge", action="store_true")
     c.set_defaults(func=cmd_calibrate)
-
-    s = sub.add_parser("summarize", help="aggregate submission results.csv → ranking/output/SUMMARY.md")
-    s.add_argument("--set", help="filter to one test set (e.g. set_01)")
-    s.set_defaults(func=cmd_summarize)
-
-    ls = sub.add_parser("list", help="show sets and submissions")
-    ls.set_defaults(func=cmd_list)
 
     args = ap.parse_args()
     args.func(args)

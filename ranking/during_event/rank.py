@@ -1,6 +1,6 @@
 """Provisional in-event ranking: condition → B1 → S×3 → B2.
 
-  python3 ranking/during_event/rank.py --set set_01
+  python3 ranking/during_event/rank.py --set suite_8_8
 """
 
 from __future__ import annotations
@@ -16,14 +16,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from ranking import condition, during_config, ensure_dir, probe_block, suite_time  # noqa: E402
+from ranking import accepted_submissions, condition, during_config, ensure_dir, probe_block, suite_time  # noqa: E402
 from zipcomp.game import load_suite  # noqa: E402
-from zipcomp.paths import RANKING, list_submissions, set_boards_path  # noqa: E402
+from zipcomp.paths import RANKING, list_submissions, suite_boards_path  # noqa: E402
 from zipcomp.stats import median, relative_discrepancy  # noqa: E402
 
 
 def _board_ids(set_name: str) -> list[str]:
-    return [b.board_id for b in load_suite(set_boards_path(set_name))]
+    return [b.board_id for b in load_suite(suite_boards_path(set_name))]
 
 
 def evaluate_one(submission: str, set_name: str, cfg: dict, board_ids: list[str]) -> dict:
@@ -111,12 +111,12 @@ def leaderboard_rows(results: list[dict]) -> list[dict]:
 
 def main():
     ap = argparse.ArgumentParser(description="Provisional in-event ranking robot")
-    ap.add_argument("--set", dest="set_name", default="set_01")
+    ap.add_argument("--set", dest="set_name", default="suite_8_8")
     ap.add_argument("--only", help="comma-separated submission_NN names")
     args = ap.parse_args()
     cfg = during_config()
     boards = _board_ids(args.set_name)
-    subs = args.only.split(",") if args.only else list_submissions()
+    subs = accepted_submissions(args.only.split(",") if args.only else list_submissions())
     print(f"in-event rank  set={args.set_name}  submissions={subs}")
     print(f"awaiting_calibration={cfg.get('awaiting_calibration')}  "
           f"Bref={cfg.get('bref_seconds')}  threshold={cfg.get('stability_threshold')}")

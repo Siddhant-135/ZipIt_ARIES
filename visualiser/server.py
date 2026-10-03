@@ -18,9 +18,9 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from zipcomp.paths import (  # noqa: E402
-    list_sets,
+    list_suites,
     list_submissions,
-    set_boards_path,
+    suite_boards_path,
     submission_dir,
 )
 from zipcomp.record import record_match  # noqa: E402
@@ -64,13 +64,13 @@ class Handler(SimpleHTTPRequestHandler):
         if url.path == "/app.js":
             return self._serve_file("app.js", "application/javascript; charset=utf-8")
         if url.path == "/api/sets":
-            return self._json(list_sets())
+            return self._json(list_suites())
         if url.path == "/api/submissions":
             return self._json(list_submissions())
         if url.path == "/api/boards":
-            set_name = q.get("set", ["set_01"])[0]
+            set_name = q.get("set", [""])[0]
             try:
-                data = json.loads(open(set_boards_path(set_name)).read())
+                data = json.loads(open(suite_boards_path(set_name)).read())
             except (FileNotFoundError, ValueError) as e:
                 return self._json({"error": str(e)}, 404)
             for b in data.get("boards", []):
@@ -110,7 +110,7 @@ class Handler(SimpleHTTPRequestHandler):
         return self._json({"error": "not found"}, 404)
 
     def _record(self, body):
-        sub, board, set_name = body.get("submission", ""), body.get("board", ""), body.get("set", "set_01")
+        sub, board, set_name = body.get("submission", ""), body.get("board", ""), body.get("set", "")
         try:
             info = record_match(sub, board, set_name)
         except Exception as e:
@@ -213,7 +213,6 @@ def main():
     if not os.path.isfile(os.path.join(web, "app.js")):
         raise SystemExit(f"visualiser web assets missing under {web}")
     print(f"Zip visualiser on http://localhost:{port}")
-    print("  (from zip-competition/:  python3 cli.py visualise   or   python3 server.py)")
     ThreadingHTTPServer(("", port), Handler).serve_forever()
 
 

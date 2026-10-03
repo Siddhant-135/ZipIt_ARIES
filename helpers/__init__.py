@@ -1,27 +1,52 @@
-"""Scoring primitives for submissions. No full policies or solvers.
+"""Everything a submission may import. Reference: helpful_text/HELPERS.md
 
-    from helpers import manhattan, bfs_distance, next_checkpoint, next_manhattan
-    from helpers import free_degree, trapped_unvisited, unvisited_component_size
+    from helpers import CostFunction, bfs_to_next, manhattan_to_next, is_hopeless
 """
 
+from .contract import CostFunction
 from .primitives import (
-    bfs_distance,
+    border_cells_left,
+    bfs_to_next,
+    cells_in_box,
+    cells_per_number,
+    components,
+    corridor_cells,
+    cut_off_cells,
+    dead_end_cells,
+    detour,
+    forced_moves,
     free_degree,
+    is_hopeless,
+    last_number_cell,
     manhattan,
-    next_checkpoint,
-    next_manhattan,
-    trapped_unvisited,
-    unvisited_component_size,
-    unvisited_neighbors,
+    manhattan_to_next,
+    manhattan_to_number,
+    next_gap,
+    on_border,
+    reachable_cells,
+    unvisited_neighbours,
 )
 
 __all__ = [
-    "bfs_distance",
+    "CostFunction",
+    "border_cells_left",
+    "bfs_to_next",
+    "cells_in_box",
+    "cells_per_number",
+    "components",
+    "corridor_cells",
+    "cut_off_cells",
+    "dead_end_cells",
+    "detour",
+    "forced_moves",
     "free_degree",
+    "is_hopeless",
+    "last_number_cell",
     "manhattan",
-    "next_checkpoint",
-    "next_manhattan",
-    "trapped_unvisited",
-    "unvisited_component_size",
-    "unvisited_neighbors",
+    "manhattan_to_next",
+    "manhattan_to_number",
+    "next_gap",
+    "on_border",
+    "reachable_cells",
+    "unvisited_neighbours",
 ]

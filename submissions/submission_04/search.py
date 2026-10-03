@@ -1,24 +1,28 @@
-"""Large negative score for disconnected leftovers or obvious dead-end cells."""
+"""04 - Warnsdorff walker.
 
-from helpers import free_degree, next_manhattan, unvisited_component_size
+In plain English: 03 (drop lost states), plus two priorities borrowed from
+the knight's tour:
+  - more cells filled is better (commit to the path you are on), and
+  - among moves that fill equally much, go where the head has the FEWEST
+    free neighbours (Warnsdorff's rule). Squeezing into tight spots first
+    makes the path hug walls, edges and its own body, so awkward corners get
+    filled before they are stranded.
+The walk to the next number only breaks the remaining ties.
+"""
+
+from helpers import CostFunction, bfs_to_next, free_degree, is_hopeless
 
 
-class Score:
-    name = "connectivity_deadend_penalty"
+class Cost(CostFunction):
+    name = "warnsdorff_walker"
 
-    def score(self, node, board):
-        remaining = board.n - node.depth
-        if unvisited_component_size(node, board) != remaining:
-            return -1e12
-        dead = 0
-        for c in range(board.n):
-            if node.is_visited(c) or c == board.goal:
-                continue
-            exits = free_degree(node, board, c)
-            if node.head in board.adj[c]:
-                exits += 1
-            if exits <= 1:
-                dead += 1
-        if dead:
-            return -1e9 - dead
-        return -next_manhattan(node, board)
+    def cost(self, state):
+        n = state.n_cells
+        if state.is_solved:
+            return 0
+        if is_hopeless(state):
+            return n ** 4
+        return (state.numbers_left * 8 * n * n
+                + state.cells_left * 8 * n
+                + free_degree(state) * n
+                + bfs_to_next(state))

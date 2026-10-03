@@ -1,134 +1,117 @@
 # Zip AI Search Competition
 
-Best-**score** search on the Zip puzzle: orthogonal moves, numbered checkpoints in
-order, fill every cell once, optional walls. Python 3.10+, stdlib only.
+Teams write a **cost function** that guides a best-first search through the
+Zip puzzle: draw one path through every cell of an N x N grid, visiting the
+numbers 1..K in order, never crossing a wall. The engine does the searching;
+a submission only decides which partial path looks most promising.
 
-Each team is a folder `submissions/submission_NN/` with **one** `Score` class and
-**one** `TieBreaker` class. All outputs for that team (scores, replays, eval logs)
-stay in that folder. Shared infrastructure lives elsewhere and only **reads**
-those folders.
+## Setup
 
-## What lives where
-
-| Path | Role |
-| --- | --- |
-| `cli.py` | Single entry point for generate, run, rank, record, visualise, calibrate, summarize |
-| `config/engine.json` | Default expansion/time limits |
-| `helpers/` | Small scoring primitives (`manhattan`, `bfs_distance`, …) — not full policies |
-| `zipcomp/` | Game rules, generator, baselines, **best-score engine**, eval, replay recorder |
-| `testcases/config.json` + `generate.py` | Factory settings; `cli.py generate` writes `testcases/set_NN/` |
-| `testcases/set_NN/` | `boards.json` (puzzles + hidden solutions), `baselines.json`, `meta.json` |
-| `submissions/submission_NN/` | `search.py`, `tiebreaker.py`, `results.csv`, `logs/*.jsonl` replays, `logs/eval_*.json` |
-| `ranking/pre_event/` | Mac mini all-day calibration → `ranking/pre_event/output/` |
-| `ranking/during_event/` | In-event timing robot (`timing.txt`, `config.json`) → `ranking/during_event/output/` |
-| `ranking/post_event/` | Interleaved final rank → `ranking/post_event/output/` |
-| `ranking/summarize.py` | Reads every submission’s `results.csv` → `ranking/output/SUMMARY.md` |
-| `visualiser/` | Local UI; lists submissions and streams replays from `submissions/*/logs/` only |
-| `schedule_manager/` | **Placeholder** for final-day orchestration (see its README) |
-| `FUTURE_TASKS.md` | Autograding, backtrack-based ranking, heuristic ideas |
-
-Optional wrapper: `record_match.py` (same as `cli.py record`).
-
-## How search works
-
-The engine in `zipcomp/engine.py` runs a best-first search:
-
-1. Pop the node with the **highest** `Score.score(node, board)`.
-2. Among equal scores, pop the **greater** `TieBreaker.key(node, board)` (default: greater row `i`, then column `j`).
-3. Deduplicate on `(visited_bitmask, head_cell)`.
-4. Count expansions, backtracks, tie-break events.
-
-**Score is per-node**, not accumulated along the path. Use large positive/negative
-values, checkpoint bonuses, and if/else. Optionally define **`prune(node, board) -> bool`**
-on the same `Score` class: return `True` to drop a successor before it enters the
-frontier (counted in `stats["pruned"]`). Use prune for hard dead-end cuts; use low
-scores when you still want the node ranked on the heap.
-
-## Commands
+- Python 3.10+ (standard library only, nothing to `pip install`).
+- macOS or Linux. Run every command from the repository root.
 
 ```bash
-python3 cli.py generate                    # next testcases/set_NN from testcases/config.json
-python3 cli.py run submission_01 --set set_01
-python3 cli.py run submission_01 --set set_01 --boards board_01,board_02 --runs 2
-python3 cli.py record submission_01 board_01 --set set_01   # replay → submissions/.../logs/
-python3 cli.py summarize --set set_01        # ranking/output/SUMMARY.md
-python3 cli.py rank --set set_01 --mode in-event
-python3 cli.py rank --set set_01 --mode post-event
-python3 cli.py visualise                   # http://localhost:8000
-python3 cli.py calibrate --set set_01 --hours 8
-python3 cli.py list
+python3 --version                 # 3.10 or newer
+python3 cli.py list               # suites and submissions found
+python3 cli.py check --game       # contracts + game/engine self-test (a few seconds)
+python3 cli.py arena              # run every submission on every suite (~5 min)
+python3 cli.py visualise          # http://localhost:8000, watch replays
 ```
 
-### Typical flows
+The test suites are already in `testcases/`. To rebuild them from
+`testcases/suites.json`: `python3 cli.py generate`.
 
-**Offline eval (development):** `run` → updates `submissions/<id>/results.csv` and `logs/eval_<set>.json` → `summarize`.
+## Writing a submission
 
-**Replay for one match:** `record` → JSONL under `submissions/<id>/logs/` → open `visualise`, pick submission + file, Stream.
-
-**Event day:** paste calibration into `ranking/during_event/config.json`, then `rank --mode in-event`. After deadline, `rank --mode post-event`. Aggregate with `summarize`.
-
-**Tomorrow on the Mac mini (pre-event):**
-
-```bash
-caffeinate -i -d python3 cli.py calibrate --set set_01 --hours 8
-```
-
-Send back `ranking/pre_event/output/`; set `bref_seconds` and `stability_threshold` in `ranking/during_event/config.json`.
-
-## Submission contract
+Copy `submissions/submission_01/` to a new number and edit `search.py`:
 
 ```python
-# submissions/submission_NN/search.py
-from helpers import next_manhattan
+from helpers import CostFunction, bfs_to_next, is_hopeless
 
-class Score:
+class Cost(CostFunction):
     name = "my_team"
-    def score(self, node, board):
-        return -next_manhattan(node, board)   # higher → expanded sooner
-    # optional:
-    # def prune(self, node, board):
-    #     return False
+
+    def cost(self, state):                 # lower = explored first
+        n = state.n_cells
+        if state.is_solved:
+            return 0
+        if is_hopeless(state):
+            return n ** 4
+        return state.numbers_left * n * n + state.cells_left * n + bfs_to_next(state)
 ```
 
-```python
-# submissions/submission_NN/tiebreaker.py
-class TieBreaker:
-    name = "greater_i_then_j"
-    def key(self, node, board):
-        i, j = board.rc(node.head)
-        return (i, j)
-```
+Then `python3 cli.py check` and `python3 cli.py arena`. Full guide:
+[helpful_text/SUBMISSION_GUIDE.md](helpful_text/SUBMISSION_GUIDE.md).
 
-See sample folders `submission_01` … `submission_05` and `helpers/__init__.py` for available primitives.
+## Layout
 
-## Testcase factory
-
-Edit `testcases/config.json` (`n_cases`, `board_size`, `checkpoints` as `[lo, hi]`, optional `walls`, `seed`). Each `set_NN` is self-contained; baseline snake times are cached in `baselines.json` inside the set.
-
-## Ranking layers
-
-1. **Summary (`summarize`)** — quick table from stored `results.csv`; sorts by solve count, then backtracks, then time (provisional).
-2. **In-event (`rank --mode in-event`)** — probe blocks B1/S/B2 per `ranking/during_event/timing.txt`; may normalize times once calibration is set.
-3. **Post-event (`rank --mode post-event`)** — interleaved runs to cancel order bias.
-
-Final-day **scheduling** (heats, what to run when) is intentionally **not** implemented yet; use `schedule_manager/README.md` as the handoff target.
-
-## Sample submissions
-
-| Folder | Idea |
+| Path | What |
 | --- | --- |
-| `submission_01` | −Manhattan to next checkpoint |
-| `submission_02` | + γ=0.5 discounted later checkpoints |
-| `submission_03` | next-Manhattan + low remaining-degree bonus |
-| `submission_04` | large penalty if leftovers disconnect or dead-end cells appear |
-| `submission_05` | BFS to next label + pocket penalty (chain-first) |
-| `submission_06` | safe gates + BFS/Manhattan + toward-next tie-break |
-| `submission_07` | fail-fast BFS chaser: path/deviation, checkpoint jackpots, wall/cavity pockets |
+| `cli.py` | the one entry point (`python3 cli.py -h`) |
+| `submissions/submission_NN/` | `search.py` + `logs/` replays. 01-05 are the sample ladder, simplest first |
+| `helpers/` | `CostFunction` base class + measurement helpers submissions may import |
+| `testcases/suites.json`, `testcases/suite_N_K/` | suite list with weights; generated boards (N x N, K numbers) |
+| `arena/` | local head-to-head runner; results in `arena/output/` |
+| `zipcomp/` | game rules, state view, engine, contract validator, generator, baselines, replays |
+| `config/engine.json` | budgets (`max_expansions`, `time_limit`) and the `prune` / `tiebreak` switches (off) |
+| `visualiser/` | local replay viewer |
+| `ranking/` | Mac mini timing robots (see below) |
+| `helpful_text/` | all guides |
+| `examples/` | the original Zip web game used as reference + screenshots |
+
+## Guides (`helpful_text/`)
+
+| File | For |
+| --- | --- |
+| [SUBMISSION_GUIDE.md](helpful_text/SUBMISSION_GUIDE.md) | contract, design rules, sample ladder, rejection rules |
+| [HELPERS.md](helpful_text/HELPERS.md) | every `state` field and helper |
+| [GAME_AND_ENGINE.md](helpful_text/GAME_AND_ENGINE.md) | rules, search order, completeness, metrics |
+| [SUITES.md](helpful_text/SUITES.md) | suite naming, weights, generator, adding a level |
+| [ARENA.md](helpful_text/ARENA.md) | local arena, CSV columns, ranking formula, `--stability` study |
+| [EVALUATION.md](helpful_text/EVALUATION.md) | is the difficulty right, and does each sample reliably beat the last? |
+| [VISUALISER.md](helpful_text/VISUALISER.md) | replays and the viewer |
+| [FUTURE_TASKS.md](helpful_text/FUTURE_TASKS.md) | open work |
+
+## For the Mac mini person (official timing)
+
+The arena is for development on any laptop. Official, hardware-controlled
+timing runs on one dedicated Mac mini using `ranking/`, which ranks **one suite
+at a time**. It has not been re-validated since the suite/arena rework, so
+please smoke-test it first.
+
+1. **Prepare the machine:** plugged in, Low Power Mode off, browsers/sync/updates
+   closed, same Python 3.10+ as you'll use live. Fresh checkout of this repo.
+2. **Sanity check:**
+   ```bash
+   python3 cli.py check --game
+   python3 cli.py arena --suites suite_6_8 --no-replays       # ~1 min, proves the engine runs
+   ```
+3. **Smoke-test the robots (20 minutes):**
+   ```bash
+   python3 cli.py calibrate --suite suite_8_8 --minutes 20
+   python3 cli.py rank --suite suite_6_8 --mode in-event
+   ```
+4. **Calibrate all day before the event** (writes `ranking/pre_event/output/`):
+   ```bash
+   caffeinate -i -d python3 cli.py calibrate --suite suite_8_8 --hours 8
+   ```
+   Then paste `bref_seconds` and `stability_threshold` from that output into
+   `ranking/during_event/config.json`. Don't invent them. Details:
+   `ranking/pre_event/README.md`, `ranking/during_event/PROTOCOL.md`.
+5. **During / after the event**, per suite:
+   ```bash
+   python3 cli.py rank --suite suite_8_8 --mode in-event
+   python3 cli.py rank --suite suite_8_8 --mode post-event
+   ```
+   Outputs go to `ranking/during_event/output/` and `ranking/post_event/output/`.
+6. **Still to build:** combining the per-suite results into one final ranking with
+   the weights in `testcases/suites.json` (the arena's `rankings.md` shows the
+   intended formula), and the event-day scheduler (`helpful_text/FUTURE_TASKS.md`).
+
+Inside `ranking/` the scripts still call their argument `--set`; it takes a
+suite name (`--set suite_8_8`). The probe boards in the `ranking/*/config.json`
+files are `board_01`/`board_02`, which exist in every suite.
 
 ## License
 
-Generator adapted from zip-puzzle-game — see `THIRD_PARTY_NOTICES.md`.
-
-## Roadmap
-
-See `FUTURE_TASKS.md` (autograding, submission checks, backtrack-first ranking, heuristic classes).
+The board generator is adapted from zip-puzzle-game (MIT). See `THIRD_PARTY_NOTICES.md`.

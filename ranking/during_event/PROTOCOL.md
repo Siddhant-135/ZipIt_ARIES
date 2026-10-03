@@ -37,10 +37,10 @@ cache condition → probe B1 → S1,S2,S3 (condition between if configured) → 
 ## Command
 
 ```bash
-# from zip-competition/
-python3 cli.py rank --set set_01 --mode in-event
+# from ZipIt/
+python3 cli.py rank --suite suite_8_8 --mode in-event
 # equivalent:
-python3 ranking/during_event/rank.py --set set_01
+python3 ranking/during_event/rank.py --set suite_8_8
 ```
 
 Writes `ranking/during_event/output/leaderboard_<set>.json` plus raw rows.

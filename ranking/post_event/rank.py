@@ -1,6 +1,6 @@
 """Interleaved post-event ranking.
 
-  python3 ranking/post_event/rank.py --set set_01
+  python3 ranking/post_event/rank.py --set suite_8_8
 """
 
 from __future__ import annotations
@@ -17,22 +17,22 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from ranking import condition, during_config, ensure_dir, post_config, probe_block  # noqa: E402
+from ranking import accepted_submissions, condition, during_config, ensure_dir, post_config, probe_block  # noqa: E402
 from zipcomp.game import load_suite  # noqa: E402
 from zipcomp.isolate import run_isolated  # noqa: E402
-from zipcomp.paths import RANKING, list_submissions, set_boards_path  # noqa: E402
+from zipcomp.paths import RANKING, list_submissions, suite_boards_path  # noqa: E402
 from zipcomp.stats import bootstrap_ci, geomean  # noqa: E402
 
 
 def main():
     ap = argparse.ArgumentParser(description="Post-event interleaved ranking")
-    ap.add_argument("--set", dest="set_name", default="set_01")
+    ap.add_argument("--set", dest="set_name", default="suite_8_8")
     ap.add_argument("--only", help="comma-separated submission_NN names")
     args = ap.parse_args()
     cfg = post_config()
     live = during_config()
-    boards = [b.board_id for b in load_suite(set_boards_path(args.set_name))]
-    subs = args.only.split(",") if args.only else list_submissions()
+    boards = [b.board_id for b in load_suite(suite_boards_path(args.set_name))]
+    subs = accepted_submissions(args.only.split(",") if args.only else list_submissions())
     rng = random.Random(int(cfg.get("seed", 0)))
     if cfg.get("shuffle_boards", True):
         rng.shuffle(boards)
@@ -63,7 +63,7 @@ def main():
                 probes_log.append(probe_block(args.set_name, probes, kind, tl, 400_000))
             for sub in subs:
                 for r in range(repeats):
-                    st = run_isolated("score", args.set_name, bid, submission=sub,
+                    st = run_isolated("cost", args.set_name, bid, submission=sub,
                                       max_expansions=mx, time_limit=tl)
                     cells.append({
                         "pass": p,

@@ -1,6 +1,7 @@
 {
   "max_expansions": 200000,
-  "time_limit": 20.0,
-  "eval_runs": 5,
-  "baseline_max_expansions": 2000000
+  "time_limit": 10.0,
+  "arena_runs": 1,
+  "prune": false,
+  "tiebreak": false
 }

@@ -1,1 +1,1 @@
-"""Zip puzzle AI-search competition backend (best-score search)."""
+"""Zip puzzle AI-search competition backend (lowest-cost-first search)."""

@@ -1,43 +1,26 @@
-"""Prefer the actual shortest walk to the next label, penalize pocketed whites.
+"""05 - Forced-move Warnsdorff.
 
-Why older samples wandered instead of 1→2→3:
-  * Plain ``-next_manhattan`` ties on whole "rings" around the target; the
-    tie-breaker (greater i, j) picks the search order, not the straight chain.
-  * ``depth * 100`` (old submission_05) beat manhattan and rewarded wandering.
-  * ``-free_degree`` (submission_03) prefers tight corridors over open direct lines.
-
-Here the dominant term is **negative BFS steps** to the next checkpoint through
-still-free cells (walls respected). Pocketed unvisited cells (path curved around
-them) get a heavy penalty via ``trapped_unvisited``.
+In plain English: 04, plus one more way to spot a lost state early. Look at
+the empty cells right next to the head: a cell with only ONE other empty
+neighbour must be entered on the very next move, or it can never be passed
+through. One such cell means the next move is forced; TWO means the state is
+lost (you can't enter both), even though nothing is cut off yet. Those
+states go to the back with the other lost ones.
 """
 
-from helpers import bfs_distance, next_checkpoint, next_manhattan, trapped_unvisited
+from helpers import CostFunction, bfs_to_next, forced_moves, free_degree, is_hopeless
 
 
-class Score:
-    name = "direct_chain_pocket_penalty"
+class Cost(CostFunction):
+    name = "forced_warnsdorff"
 
-    def score(self, node, board):
-        target = next_checkpoint(node, board)
-        pockets = trapped_unvisited(node, board)
-
-        # Any white square cut off by the snake so far is very bad.
-        s = -pockets * 200_000
-
-        if target is None:
-            return s + node.depth * 100
-
-        walk = bfs_distance(board, node.head, target, node)
-        if walk is None:
-            return s - 50_000_000
-
-        # Shortest walk to the next number dominates (direct chain first).
-        s -= walk * 500_000
-        s -= next_manhattan(node, board) * 5_000
-
-        if walk == 1:
-            s += 2_000_000
-        if walk == 0:
-            s += 5_000_000
-
-        return s
+    def cost(self, state):
+        n = state.n_cells
+        if state.is_solved:
+            return 0
+        if forced_moves(state) > 1 or is_hopeless(state):
+            return n ** 4
+        return (state.numbers_left * 8 * n * n
+                + state.cells_left * 8 * n
+                + free_degree(state) * n
+                + bfs_to_next(state))

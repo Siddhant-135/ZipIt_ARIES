@@ -19,6 +19,6 @@
     "DO NOT invent Bref or the stability threshold.",
     "Paste numbers from ranking/pre_event/output/ after the Mac mini all-day run.",
     "Until then, the in-event robot still measures, stores raw times, and ranks unnormalized.",
-    "Protocol source: ranking/during_event/timing.txt (copy of repo timing.txt)."
+    "Protocol source: ranking/during_event/timing.txt (the protocol text)."
   ]
 }

@@ -1,0 +1,2 @@
+{"type":"header","algorithm":"manhattan_starter","tiebreaker":"newest-first","board":{"id":"board_02","width":8,"height":8,"checkpoints":[[1,2],[3,1],[5,0],[6,1],[5,4],[6,5],[7,2],[7,6],[5,6],[3,6],[1,6],[3,5]],"walls":[]}}
+{"type":"end","status":"expansion_limit","solution":null,"stats":{"expansions":200000,"generated":201015,"pruned":0,"dead_ends":51908,"backtracks":77378,"backtrack_cells":321903,"tiebreaks":72722,"tiebreak_lifo":72722,"duplicates":420,"elapsed":0.47592291701585054,"status":"expansion_limit","prune":false,"tiebreak":false}}

@@ -1,4 +1,4 @@
-"""Load participant Score + TieBreaker from a submission folder."""
+"""Load and validate a participant's ``Cost`` class from a submission folder."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import importlib.util
 import os
 import sys
 
+from .contract import SubmissionRejected, check_folder, check_runtime
 from .paths import ROOT, submission_dir
 
 
@@ -24,35 +25,44 @@ def _load_module(path: str, name: str):
     return module
 
 
-def load_score_file(path: str):
-    module = _load_module(path, "submission_score_" + os.path.splitext(os.path.basename(path))[0])
-    cls = getattr(module, "Score", None)
-    if cls is None or not callable(getattr(cls, "score", None)):
-        raise ValueError(f"{path}: must define `class Score` with `score(self, node, board)`")
-    scorer = cls()
-    prune = getattr(scorer, "prune", None)
-    if prune is not None and not callable(prune):
-        raise ValueError(f"{path}: `prune` must be callable if defined")
-    return scorer
+def load_cost_file(path: str):
+    """Import ``search.py`` and return a smoke-tested ``Cost()`` instance."""
+    from helpers import CostFunction
+
+    try:
+        module = _load_module(path, "submission_cost_" + os.path.basename(os.path.dirname(path)))
+    except Exception as e:  # noqa: BLE001
+        raise SubmissionRejected(path, [f"import failed: {type(e).__name__}: {e}"]) from e
+    cls = getattr(module, "Cost", None)
+    if not (isinstance(cls, type) and issubclass(cls, CostFunction)):
+        raise SubmissionRejected(path, ["`Cost` must subclass helpers.CostFunction"])
+    try:
+        instance = cls()
+    except Exception as e:  # noqa: BLE001
+        raise SubmissionRejected(path, [f"Cost() raised {type(e).__name__}: {e}"]) from e
+    problems = check_runtime(instance)
+    if problems:
+        raise SubmissionRejected(path, problems)
+    return instance
 
 
-def load_tiebreaker_file(path: str):
-    module = _load_module(path, "submission_tb_" + os.path.splitext(os.path.basename(path))[0])
-    cls = getattr(module, "TieBreaker", None)
-    if cls is None or not callable(getattr(cls, "key", None)):
-        raise ValueError(f"{path}: must define `class TieBreaker` with `key(self, node, board)`")
-    return cls()
+def validate_submission(name: str) -> list[str]:
+    """All contract problems for ``submissions/<name>/`` (empty list = accepted)."""
+    folder = submission_dir(name)
+    problems = check_folder(folder)
+    if problems:
+        return problems
+    try:
+        load_cost_file(os.path.join(folder, "search.py"))
+    except SubmissionRejected as e:
+        return e.problems
+    return []
 
 
 def load_submission(name: str):
-    """Load ``submissions/<name>/search.py`` + ``tiebreaker.py``."""
+    """Validate and load ``submissions/<name>/search.py``. Returns (cost_fn, folder)."""
     folder = submission_dir(name)
-    search_py = os.path.join(folder, "search.py")
-    tb_py = os.path.join(folder, "tiebreaker.py")
-    if not os.path.isfile(search_py):
-        raise FileNotFoundError(f"{folder} needs search.py (class Score)")
-    if not os.path.isfile(tb_py):
-        raise FileNotFoundError(f"{folder} needs tiebreaker.py (class TieBreaker)")
-    scorer = load_score_file(search_py)
-    tb = load_tiebreaker_file(tb_py)
-    return scorer, tb, folder
+    problems = check_folder(folder)
+    if problems:
+        raise SubmissionRejected(folder, problems)
+    return load_cost_file(os.path.join(folder, "search.py")), folder

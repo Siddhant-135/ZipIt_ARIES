@@ -57,7 +57,7 @@ def worker_cmd(kind: str, set_name: str, board_id: str, submission: str | None =
     cmd = caffeinate_prefix() + [
         python_exe(), "-m", "zipcomp.worker",
         "--kind", kind,
-        "--set", set_name,
+        "--suite", set_name,
         "--board", board_id,
         "--max-expansions", str(max_expansions),
         "--time-limit", str(time_limit),
@@ -119,8 +119,8 @@ def run_isolated(kind: str, set_name: str, board_id: str, submission: str | None
 
 def touch_boards(set_name: str, board_ids: list[str] | None = None) -> None:
     """Filesystem conditioning: read board JSON into the page cache."""
-    from .paths import set_boards_path
-    path = set_boards_path(set_name)
+    from .paths import suite_boards_path
+    path = suite_boards_path(set_name)
     with open(path) as f:
         data = json.load(f)
     if board_ids:

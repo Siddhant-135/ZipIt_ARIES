@@ -3,9 +3,9 @@
 Freeze submissions, Python, and the test set at the deadline. Then:
 
 ```bash
-python3 cli.py rank --set set_01 --mode post-event
+python3 cli.py rank --suite suite_8_8 --mode post-event
 # or a larger hidden set when you have one:
-python3 cli.py rank --set set_02 --mode post-event
+python3 cli.py rank --suite suite_8_8 --mode post-event
 ```
 
 Interleaving (from `config.json`):

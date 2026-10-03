@@ -1,0 +1,467 @@
+{
+ "overall": [
+  {
+   "submission": "submission_05",
+   "name": "forced_warnsdorff",
+   "points": 219.0,
+   "max_points": 225.0,
+   "solved": 69,
+   "boards": 70,
+   "weighted_par2_s": 208.140422,
+   "rank": 1
+  },
+  {
+   "submission": "submission_04",
+   "name": "warnsdorff_walker",
+   "points": 219.0,
+   "max_points": 225.0,
+   "solved": 69,
+   "boards": 70,
+   "weighted_par2_s": 220.76875099999998,
+   "rank": 2
+  },
+  {
+   "submission": "submission_03",
+   "name": "safe_walker",
+   "points": 207.0,
+   "max_points": 225.0,
+   "solved": 67,
+   "boards": 70,
+   "weighted_par2_s": 435.3491795,
+   "rank": 3
+  },
+  {
+   "submission": "submission_02",
+   "name": "bfs_walker",
+   "points": 50.0,
+   "max_points": 225.0,
+   "solved": 31,
+   "boards": 70,
+   "weighted_par2_s": 3508.3816,
+   "rank": 4
+  },
+  {
+   "submission": "submission_01",
+   "name": "manhattan_starter",
+   "points": 40.5,
+   "max_points": 225.0,
+   "solved": 27,
+   "boards": 70,
+   "weighted_par2_s": 3694.9580065,
+   "rank": 5
+  }
+ ],
+ "per_suite": {
+  "suite_6_4": [
+   {
+    "submission": "submission_04",
+    "name": "warnsdorff_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 10.98,
+    "expansions": 416,
+    "backtracks": 37,
+    "backtrack_cells": 56,
+    "rank": 1
+   },
+   {
+    "submission": "submission_05",
+    "name": "forced_warnsdorff",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 11.268,
+    "expansions": 412,
+    "backtracks": 34,
+    "backtrack_cells": 52,
+    "rank": 2
+   },
+   {
+    "submission": "submission_03",
+    "name": "safe_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 33.597,
+    "expansions": 1247,
+    "backtracks": 342,
+    "backtrack_cells": 1216,
+    "rank": 3
+   },
+   {
+    "submission": "submission_02",
+    "name": "bfs_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 1174.43,
+    "expansions": 241029,
+    "backtracks": 62034,
+    "backtrack_cells": 277611,
+    "rank": 4
+   },
+   {
+    "submission": "submission_01",
+    "name": "manhattan_starter",
+    "solved": 9,
+    "boards": 10,
+    "par2_ms": 20908.417,
+    "expansions": 577769,
+    "backtracks": 239115,
+    "backtrack_cells": 974483,
+    "rank": 5
+   }
+  ],
+  "suite_6_8": [
+   {
+    "submission": "submission_04",
+    "name": "warnsdorff_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 10.273,
+    "expansions": 404,
+    "backtracks": 21,
+    "backtrack_cells": 44,
+    "rank": 1
+   },
+   {
+    "submission": "submission_05",
+    "name": "forced_warnsdorff",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 10.622,
+    "expansions": 400,
+    "backtracks": 19,
+    "backtrack_cells": 40,
+    "rank": 2
+   },
+   {
+    "submission": "submission_03",
+    "name": "safe_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 24.560000000000002,
+    "expansions": 933,
+    "backtracks": 143,
+    "backtrack_cells": 632,
+    "rank": 3
+   },
+   {
+    "submission": "submission_02",
+    "name": "bfs_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 481.744,
+    "expansions": 115604,
+    "backtracks": 26544,
+    "backtrack_cells": 119061,
+    "rank": 4
+   },
+   {
+    "submission": "submission_01",
+    "name": "manhattan_starter",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 555.327,
+    "expansions": 253740,
+    "backtracks": 95989,
+    "backtrack_cells": 351758,
+    "rank": 5
+   }
+  ],
+  "suite_7_6": [
+   {
+    "submission": "submission_05",
+    "name": "forced_warnsdorff",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 143.819,
+    "expansions": 3690,
+    "backtracks": 1111,
+    "backtrack_cells": 3200,
+    "rank": 1
+   },
+   {
+    "submission": "submission_04",
+    "name": "warnsdorff_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 157.972,
+    "expansions": 3970,
+    "backtracks": 1216,
+    "backtrack_cells": 3480,
+    "rank": 2
+   },
+   {
+    "submission": "submission_03",
+    "name": "safe_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 249.76399999999998,
+    "expansions": 6144,
+    "backtracks": 2114,
+    "backtrack_cells": 9239,
+    "rank": 3
+   },
+   {
+    "submission": "submission_02",
+    "name": "bfs_walker",
+    "solved": 1,
+    "boards": 10,
+    "par2_ms": 180014.413,
+    "expansions": 1803616,
+    "backtracks": 444262,
+    "backtrack_cells": 2034464,
+    "rank": 4
+   },
+   {
+    "submission": "submission_01",
+    "name": "manhattan_starter",
+    "solved": 1,
+    "boards": 10,
+    "par2_ms": 180026.718,
+    "expansions": 1812290,
+    "backtracks": 713640,
+    "backtrack_cells": 2741413,
+    "rank": 5
+   }
+  ],
+  "suite_7_10": [
+   {
+    "submission": "submission_03",
+    "name": "safe_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 47.001,
+    "expansions": 1276,
+    "backtracks": 260,
+    "backtrack_cells": 906,
+    "rank": 1
+   },
+   {
+    "submission": "submission_04",
+    "name": "warnsdorff_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 51.551,
+    "expansions": 1334,
+    "backtracks": 237,
+    "backtrack_cells": 844,
+    "rank": 2
+   },
+   {
+    "submission": "submission_05",
+    "name": "forced_warnsdorff",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 53.057,
+    "expansions": 1306,
+    "backtracks": 215,
+    "backtrack_cells": 816,
+    "rank": 3
+   },
+   {
+    "submission": "submission_02",
+    "name": "bfs_walker",
+    "solved": 9,
+    "boards": 10,
+    "par2_ms": 21945.054,
+    "expansions": 601161,
+    "backtracks": 140921,
+    "backtrack_cells": 633989,
+    "rank": 4
+   },
+   {
+    "submission": "submission_01",
+    "name": "manhattan_starter",
+    "solved": 7,
+    "boards": 10,
+    "par2_ms": 61479.95,
+    "expansions": 1264945,
+    "backtracks": 493561,
+    "backtrack_cells": 1918369,
+    "rank": 5
+   }
+  ],
+  "suite_8_8": [
+   {
+    "submission": "submission_05",
+    "name": "forced_warnsdorff",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 2084.311,
+    "expansions": 45277,
+    "backtracks": 16870,
+    "backtrack_cells": 44637,
+    "rank": 1
+   },
+   {
+    "submission": "submission_04",
+    "name": "warnsdorff_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 2210.16,
+    "expansions": 48959,
+    "backtracks": 18944,
+    "backtrack_cells": 48319,
+    "rank": 2
+   },
+   {
+    "submission": "submission_03",
+    "name": "safe_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 6983.978,
+    "expansions": 154004,
+    "backtracks": 64341,
+    "backtrack_cells": 237566,
+    "rank": 3
+   },
+   {
+    "submission": "submission_01",
+    "name": "manhattan_starter",
+    "solved": 0,
+    "boards": 10,
+    "par2_ms": 200000.0,
+    "expansions": 2000000,
+    "backtracks": 833279,
+    "backtrack_cells": 3443628,
+    "rank": 4
+   },
+   {
+    "submission": "submission_02",
+    "name": "bfs_walker",
+    "solved": 0,
+    "boards": 10,
+    "par2_ms": 200000.0,
+    "expansions": 2000000,
+    "backtracks": 443044,
+    "backtrack_cells": 2222033,
+    "rank": 5
+   }
+  ],
+  "suite_8_12": [
+   {
+    "submission": "submission_04",
+    "name": "warnsdorff_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 60.186,
+    "expansions": 1253,
+    "backtracks": 212,
+    "backtrack_cells": 613,
+    "rank": 1
+   },
+   {
+    "submission": "submission_05",
+    "name": "forced_warnsdorff",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 60.519,
+    "expansions": 1222,
+    "backtracks": 195,
+    "backtrack_cells": 582,
+    "rank": 2
+   },
+   {
+    "submission": "submission_03",
+    "name": "safe_walker",
+    "solved": 10,
+    "boards": 10,
+    "par2_ms": 223.499,
+    "expansions": 4365,
+    "backtracks": 1071,
+    "backtrack_cells": 4326,
+    "rank": 3
+   },
+   {
+    "submission": "submission_02",
+    "name": "bfs_walker",
+    "solved": 1,
+    "boards": 10,
+    "par2_ms": 180551.216,
+    "expansions": 1894187,
+    "backtracks": 390708,
+    "backtrack_cells": 1988925,
+    "rank": 4
+   },
+   {
+    "submission": "submission_01",
+    "name": "manhattan_starter",
+    "solved": 0,
+    "boards": 10,
+    "par2_ms": 200000.0,
+    "expansions": 2000000,
+    "backtracks": 775443,
+    "backtrack_cells": 2884961,
+    "rank": 5
+   }
+  ],
+  "suite_9_6": [
+   {
+    "submission": "submission_05",
+    "name": "forced_warnsdorff",
+    "solved": 9,
+    "boards": 10,
+    "par2_ms": 32818.616,
+    "expansions": 366986,
+    "backtracks": 167546,
+    "backtrack_cells": 366209,
+    "rank": 1
+   },
+   {
+    "submission": "submission_04",
+    "name": "warnsdorff_walker",
+    "solved": 9,
+    "boards": 10,
+    "par2_ms": 34812.241,
+    "expansions": 390343,
+    "backtracks": 189919,
+    "backtrack_cells": 389575,
+    "rank": 2
+   },
+   {
+    "submission": "submission_03",
+    "name": "safe_walker",
+    "solved": 7,
+    "boards": 10,
+    "par2_ms": 66436.174,
+    "expansions": 592606,
+    "backtracks": 272747,
+    "backtrack_cells": 1190873,
+    "rank": 3
+   },
+   {
+    "submission": "submission_01",
+    "name": "manhattan_starter",
+    "solved": 0,
+    "boards": 10,
+    "par2_ms": 200000.0,
+    "expansions": 2000000,
+    "backtracks": 833059,
+    "backtrack_cells": 3186324,
+    "rank": 4
+   },
+   {
+    "submission": "submission_02",
+    "name": "bfs_walker",
+    "solved": 0,
+    "boards": 10,
+    "par2_ms": 200000.0,
+    "expansions": 2000000,
+    "backtracks": 513278,
+    "backtrack_cells": 2396586,
+    "rank": 5
+   }
+  ]
+ },
+ "weights": {
+  "suite_6_8": 1.0,
+  "suite_6_4": 1.5,
+  "suite_7_10": 2.0,
+  "suite_7_6": 3.0,
+  "suite_8_12": 4.0,
+  "suite_8_8": 5.0,
+  "suite_9_6": 6.0
+ },
+ "runs": 3,
+ "time_limit": 10.0,
+ "max_expansions": 200000
+}

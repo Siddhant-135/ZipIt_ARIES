@@ -6,30 +6,30 @@ this script only writes measurements.
 
 ## Command to run tomorrow
 
-From the `zip-competition` directory, on the dedicated Mac mini:
+From the `ZipIt` directory, on the dedicated Mac mini:
 
 ```bash
 # stay awake; 8 hours (edit --hours if you have more / less time)
-caffeinate -i -d python3 cli.py calibrate --set set_01 --hours 8
+caffeinate -i -d python3 cli.py calibrate --suite suite_8_8 --hours 8
 
 # equivalent:
-caffeinate -i -d python3 ranking/pre_event/calibrate.py --set set_01 --hours 8
+caffeinate -i -d python3 ranking/pre_event/calibrate.py --set suite_8_8 --hours 8
 ```
 
 Optional flags:
 
 ```bash
-python3 cli.py calibrate --set set_01 --hours 8 --cycle-sleep 30
-python3 cli.py calibrate --set set_01 --minutes 20          # smoke test only
+python3 cli.py calibrate --suite suite_8_8 --hours 8 --cycle-sleep 30
+python3 cli.py calibrate --suite suite_8_8 --minutes 20          # smoke test only
 # only if you have decided to study sudo purge (not the default):
-python3 cli.py calibrate --set set_01 --hours 8 --purge
+python3 cli.py calibrate --suite suite_8_8 --hours 8 --purge
 ```
 
 Before starting:
 
 1. Plug in power. Turn **off** Low Power Mode.
 2. Quit browsers, sync clients, updates.
-3. Same checkout, same `set_01` (or the live set), same Python 3.10+.
+3. Same checkout, same suite (e.g. `suite_8_8`, or the live one), same Python 3.10+.
 4. Leave the machine alone for the duration.
 
 ## Files to send back

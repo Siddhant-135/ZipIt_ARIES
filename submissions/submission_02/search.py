@@ -1,24 +1,25 @@
-"""Next-checkpoint Manhattan plus gamma=0.5 discounted later checkpoints."""
+"""02 - BFS walker.
 
-from helpers import manhattan, next_checkpoint
+In plain English: same as the starter, but measure the REAL walking distance
+to the next number (around walls, around the path already drawn, and around
+numbers you are not allowed to touch yet). If the next number can no longer
+be reached at all, this state is dead: push it to the very back.
+
+Weakness: it still happily wanders sideways, and it only notices trouble
+when the next number itself gets walled off.
+"""
+
+from helpers import CostFunction, bfs_to_next
 
 
-class Score:
-    name = "discounted_checkpoints"
-    gamma = 0.5
+class Cost(CostFunction):
+    name = "bfs_walker"
 
-    def score(self, node, board):
-        total = 0.0
-        weight = 1.0
-        start_k = node.next_cp - 1
-        if start_k < 0:
-            start_k = 0
-        for k in range(start_k, board.num_checkpoints):
-            cell = board.cp_idx[k]
-            if node.is_visited(cell):
-                continue
-            total += weight * manhattan(board, node.head, cell)
-            weight *= self.gamma
-        # Next checkpoint still dominates (weight 1); later ones fade.
-        _ = next_checkpoint(node, board)
-        return -total
+    def cost(self, state):
+        n = state.n_cells
+        walk = bfs_to_next(state)
+        if state.is_solved:
+            return 0
+        if walk is None:
+            return n ** 3
+        return state.numbers_left * n + walk
