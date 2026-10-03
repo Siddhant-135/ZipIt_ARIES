@@ -1,6 +1,12 @@
 """All-day Mac mini calibration. Writes CSVs only — never invents Bref.
 
   caffeinate -i -d python3 ranking/pre_event/calibrate.py --set suite_8_8 --hours 8
+
+FIX (vs previous version): everything that feeds Bref / the stability threshold is now
+computed on PROBE-BLOCK SUMS, exactly like ranking/during_event/rank.py does
+(B = sum of one run of every probe board; discrepancy = |B1-B2| / mean(B1,B2)).
+Before, single runs of *different* boards were mixed/compared, which made cv ~ 0.9,
+Bref meaningless and the threshold ~2. Raw CSVs are unchanged.
 """
 
 from __future__ import annotations
@@ -38,26 +44,36 @@ def idle_sample() -> float:
     return time.perf_counter() - t0
 
 
-def suggest_from_measurements(baseline_times: list[float],
-                              discrepancies: list[float]) -> dict:
-    """Derive protocol suggestions from THIS run only. Empty if not enough data."""
+def suggest_from_measurements(block_sums: list[float],
+                              discrepancies: list[float],
+                              probes: list[str] | None = None) -> dict:
+    """Derive protocol suggestions from THIS run only. Empty if not enough data.
+
+    block_sums     : one value per probe block = sum of one run of every probe board
+                     (the same quantity rank.py calls b1["sum"] / b2["sum"]).
+    discrepancies  : |B_i - B_{i+1}| / mean of consecutive probe blocks.
+    """
     out = {
         "computed_from_this_run": True,
-        "n_baseline_samples": len(baseline_times),
+        "probe_boards": probes,
+        "n_probe_blocks": len(block_sums),
         "bref_seconds": None,
         "stability_threshold": None,
         "cv": None,
         "p95_discrepancy": None,
-        "note": "Review before pasting into ranking/during_event/config.json",
+        "note": "Review before pasting into ranking/during_event/config.json. "
+                "Bref is a probe-BLOCK sum, so the live config must use the same probe_boards.",
     }
-    if len(baseline_times) >= 8:
-        out["bref_seconds"] = median(baseline_times)
-        out["cv"] = cv(baseline_times)
+    if len(block_sums) >= 8:
+        out["bref_seconds"] = median(block_sums)
+        out["cv"] = cv(block_sums)
     if len(discrepancies) >= 8:
         xs = sorted(discrepancies)
         out["p95_discrepancy"] = xs[int(0.95 * (len(xs) - 1))]
         # Suggested threshold: a bit above observed p95, not a made-up constant.
-        out["stability_threshold"] = out["p95_discrepancy"] * 1.25 if out["p95_discrepancy"] is not None else None
+        # (Calibration compares back-to-back blocks; in the event B1 and B2 are separated
+        # by the S runs, so consider a larger margin than 1.25x.)
+        out["stability_threshold"] = out["p95_discrepancy"] * 1.25
     if out["bref_seconds"] is None:
         out["note"] = "Not enough samples yet; keep running. Do not invent numbers."
     return out
@@ -65,7 +81,7 @@ def suggest_from_measurements(baseline_times: list[float],
 
 def main():
     ap = argparse.ArgumentParser(description="Pre-event all-day calibration")
-    ap.add_argument("--set", dest="set_name", default="suite_8_8")
+    ap.add_argument("--set", "--suite", dest="set_name", default="suite_8_8")
     ap.add_argument("--hours", type=float, default=None)
     ap.add_argument("--minutes", type=float, default=None)
     ap.add_argument("--cycle-sleep", type=float, default=None)
@@ -89,16 +105,13 @@ def main():
     therm_p = os.path.join(out_dir, "thermal_drift.csv")
     cache_p = os.path.join(out_dir, "cache_cold_warm.csv")
     cycles_p = os.path.join(out_dir, "cycles.jsonl")
-    for p in (idle_p, base_p, therm_p, cache_p):
-        if os.path.exists(p):
-            # append; do not wipe a long run
-            pass
 
     deadline = time.time() + hours * 3600
     cycle = 0
-    all_base = []
-    all_disc = []
+    all_blocks: list[float] = []   # one probe-block sum per repeat (all cycles)
+    all_disc: list[float] = []     # discrepancy of consecutive blocks within a cycle
     print(f"calibration start  set={args.set_name}  hours={hours}  out={out_dir}")
+    print(f"probe boards={probes}  kind={kind}")
     print("Leave the Mac mini idle besides this process. Ctrl-C keeps the CSVs.")
 
     idle_fields = ["ts", "cycle", "i", "seconds"]
@@ -114,24 +127,25 @@ def main():
                 purged = drop_page_cache()
 
             touch_boards(args.set_name, probes)
-            idle_header = cycle == 0 and not os.path.getsize(idle_p) if os.path.exists(idle_p) else True
-            if os.path.exists(idle_p) and os.path.getsize(idle_p) > 0:
-                idle_header = False
+            idle_header = not (os.path.exists(idle_p) and os.path.getsize(idle_p) > 0)
             for i in range(n_idle):
                 _csv_write(idle_p, idle_fields,
                            {"ts": ts, "cycle": cycle, "i": i, "seconds": idle_sample()},
                            idle_header and i == 0)
 
-            cycle_times = []
+            cycle_blocks: list[float] = []   # valid probe-block sums of this cycle
             base_header = not (os.path.exists(base_p) and os.path.getsize(base_p) > 0)
             cache_header = not (os.path.exists(cache_p) and os.path.getsize(cache_p) > 0)
             for i in range(n_base):
+                block_sum = 0.0
+                block_ok = True
                 for bid in probes:
                     st = run_isolated(kind, args.set_name, bid, time_limit=max(8.0, warm_tl * 4),
                                       extra_timeout=20.0)
                     elapsed = float(st.get("elapsed", st.get("wall", 0.0)))
-                    cycle_times.append(elapsed)
-                    all_base.append(elapsed)
+                    block_sum += elapsed
+                    if st.get("status") != "solved":
+                        block_ok = False   # a failed/timed-out probe would poison the sum
                     _csv_write(base_p, base_fields, {
                         "ts": ts, "cycle": cycle, "i": i, "board": bid, "kind": kind,
                         "elapsed": elapsed, "status": st.get("status"),
@@ -144,37 +158,41 @@ def main():
                     }, cache_header)
                     base_header = False
                     cache_header = False
+                if block_ok:
+                    cycle_blocks.append(block_sum)
+                    all_blocks.append(block_sum)
 
-            if len(cycle_times) >= 2:
-                first, second = cycle_times[0], cycle_times[1]
-                all_disc.append(relative_discrepancy(first, second))
+            # same-quantity comparison, as rank.py: |B_i - B_{i+1}| / mean
+            for a, b in zip(cycle_blocks, cycle_blocks[1:]):
+                all_disc.append(relative_discrepancy(a, b))
 
             therm_header = not (os.path.exists(therm_p) and os.path.getsize(therm_p) > 0)
             _csv_write(therm_p, therm_fields, {
                 "ts": ts, "cycle": cycle,
-                "probe_sum": sum(cycle_times) if cycle_times else "",
-                "cv_cycle": cv(cycle_times) if cycle_times else "",
+                "probe_sum": median(cycle_blocks) if cycle_blocks else "",
+                "cv_cycle": cv(cycle_blocks) if len(cycle_blocks) > 1 else "",
             }, therm_header)
 
             rec = {
-                "ts": ts, "cycle": cycle, "n_base": len(cycle_times),
-                "median": median(cycle_times), "cv": cv(cycle_times),
+                "ts": ts, "cycle": cycle, "n_blocks": len(cycle_blocks),
+                "median_block": median(cycle_blocks) if cycle_blocks else None,
+                "cv_block": cv(cycle_blocks) if len(cycle_blocks) > 1 else None,
                 "purge": purged,
             }
             with open(cycles_p, "a") as f:
                 f.write(json.dumps(rec) + "\n")
 
-            suggestion = suggest_from_measurements(all_base, all_disc)
+            suggestion = suggest_from_measurements(all_blocks, all_disc, probes)
             with open(os.path.join(out_dir, "suggested_protocol.json"), "w") as f:
                 json.dump(suggestion, f, indent=1)
             with open(os.path.join(out_dir, "summary.txt"), "w") as f:
-                f.write(f"cycles={cycle + 1}\nbaseline_samples={len(all_base)}\n")
+                f.write(f"cycles={cycle + 1}\nprobe_blocks={len(all_blocks)}\n")
                 f.write(json.dumps(suggestion, indent=2) + "\n")
                 f.write("\nSend this folder (ranking/pre_event/output/) back. "
                         "Do not invent replacement numbers.\n")
 
-            print(f"cycle {cycle}  median={rec['median']}  cv={rec['cv']}  "
-                  f"samples={len(all_base)}", flush=True)
+            print(f"cycle {cycle}  median_block={rec['median_block']}  cv_block={rec['cv_block']}  "
+                  f"blocks={len(all_blocks)}", flush=True)
             cycle += 1
             remaining = deadline - time.time()
             if remaining <= 0:

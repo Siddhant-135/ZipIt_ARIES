@@ -1,13 +1,17 @@
 {
-  "awaiting_calibration": true,
-  "bref_seconds": null,
-  "stability_threshold": null,
+  "awaiting_calibration": false,
+  "bref_seconds": 0.8811,
+  "stability_threshold": 0.02,
   "repeats": 3,
   "aggregation": "median",
   "normalization": "S * Bref / Blocal",
   "blocal": "median of surrounding probe measurements (B1, B2)",
   "probe_kind": "snake_feedback",
-  "probe_boards": ["board_01", "board_02"],
+  "probe_boards": [
+    "board_01",
+    "board_06",
+    "board_09"
+  ],
   "cache_policy": "warm",
   "cache_conditioning": "touch suite JSON, then dummy snake_feedback on first probe board",
   "condition_between_repeats": true,
