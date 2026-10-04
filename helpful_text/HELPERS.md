@@ -25,7 +25,8 @@ the same situation always get the same cost.
 
 ## Helpers (`from helpers import ...`)
 
-The ones in bold are used by the sample ladder; the rest are there to experiment with.
+Bold = what the strongest samples rely on. The rest are building blocks;
+SUBMISSION_GUIDE.md lists which sample uses which idea.
 
 ### Distances
 
@@ -37,6 +38,7 @@ The ones in bold are used by the sample ladder; the rest are there to experiment
 | **`bfs_to_next(state)`** | real shortest walk to the next number through empty cells, avoiding walls and numbers you can't touch yet. `None` = unreachable (the state is dead) |
 | `detour(state)` | `bfs_to_next - manhattan_to_next`: how much the path or walls are in the way |
 | `next_gap(state)` | straight-line distance from the next number to the one after it (how far you'll travel next) |
+| **`bfs_next_to_after(state)`** | real walk from the next number to the one after it (n+1 -> n+2) through empty cells. `None` = that segment is already blocked (dead). Ignores the cells you'll use to reach n+1 |
 
 ### Progress
 
@@ -44,6 +46,7 @@ The ones in bold are used by the sample ladder; the rest are there to experiment
 | --- | --- |
 | `last_number_cell(state)` | where the latest number reached is |
 | `cells_per_number(state)` | empty cells per number still to reach (how much "filling" each segment needs) |
+| `pace_error(state)` | share of cells filled minus share of numbers reached: + = wandering ahead of the numbers, - = rushing numbers and leaving cells |
 
 ### Neighbourhood
 
@@ -52,19 +55,27 @@ The ones in bold are used by the sample ladder; the rest are there to experiment
 | `unvisited_neighbours(state, cell=None)` | empty neighbours of a cell (default: head) |
 | **`free_degree(state, cell=None)`** | how many of them (0-4). Low = tight spot. Warnsdorff's rule: go where this is smallest |
 | `on_border(state, cell=None)` | is the cell on the outer edge |
+| `local_free(state, radius=2)` | empty cells within `radius` steps of the head (a pocket you're about to leave behind) |
+| `body_contacts(state)` | sides of the head touching the path already drawn (hugging your own body, like a hand on a maze wall) |
 
 ### Safety: can this state still be finished?
 
 All of these are *necessary* conditions: if they fail, the state is certainly
 lost; if they pass, it may still be lost.
 
+Not included on purpose: a chessboard-colour (parity) count. On a grid every
+step changes colour, so the colours left are fixed by how many cells you
+have filled; along the search it can never fail.
+
 | Helper | Lost when |
 | --- | --- |
 | **`is_hopeless(state)`** | any of: cut-off cells, dead-end cells, next number unreachable |
 | `cut_off_cells(state)` | > 0: some empty cells can't be reached from the head |
-| `components(state)` | > 1: the empty cells have split into separate regions |
+| `components(state)` | > 1: the empty cells have split into separate regions (catches splits that `cut_off_cells` misses: both pieces can still touch the head) |
+| **`head_splits_region(state)`** | True: the empty cells around the head form 2+ separate areas (same as `components > 1` when nothing is cut off; computed in the same pass as the two below) |
+| **`split_cells(state)`** | > 0: an empty cell is the only door to 3+ areas (or the last number is a door between 2): the path passes it once, so it can't join them all |
 | `dead_end_cells(state)` | > 0: an empty cell (not the last number) has only one way in/out |
-| `forced_moves(state)` | > 1: two empty cells next to the head each need to be entered right now (1 = the next move is forced) |
+| **`forced_moves(state)`** | > 1: two empty cells next to the head each need to be entered right now (1 = the next move is forced) |
 | `reachable_cells(state)` | (count) empty cells reachable from the head |
 
 ### Shape extras
@@ -74,11 +85,14 @@ lost; if they pass, it may still be lost.
 | `corridor_cells(state)` | empty cells with exactly two empty neighbours (forced passages; many = fragile) |
 | `border_cells_left(state)` | empty cells on the outer edge (edges are easy to strand) |
 | `cells_in_box(state)` | empty cells inside the rectangle between head and next number (what a straight run would skip past) |
+| `articulation_cells(state)` | empty cells whose removal disconnects the empty area (doors / chokepoints; many = fragile) |
 
 ## Cost of calling helpers
 
-Helpers that scan the board (`bfs_to_next`, `reachable_cells`, `components`,
-`dead_end_cells`, `corridor_cells`, `border_cells_left`) are
-O(cells) and cached per state, so calling them twice in one `cost` is free,
-but every extra scan you add slows every expansion. The arena reports time,
-so it shows whether a heuristic earns its cost.
+Helpers that scan the board (`bfs_to_next`, `bfs_next_to_after`, `reachable_cells`,
+`components`, `dead_end_cells`, `corridor_cells`, `border_cells_left`, and the
+chokepoint trio `articulation_cells` / `split_cells` / `head_splits_region`, which
+share one pass) are O(cells) and cached per state, so calling them twice in one `cost` is free,
+but every extra scan you add slows every expansion. Levels are decided by
+expansions, but within a level you are ranked by time, so a scan has to save
+more search than it costs.

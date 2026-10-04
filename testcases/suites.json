@@ -3,12 +3,16 @@
   "baseline_time_limit": 8.0,
   "baseline_max_expansions": 400000,
   "suites": [
-    {"n": 6, "k": 8,  "walls": [0, 3], "seed": 60008, "weight": 1.0},
-    {"n": 6, "k": 4,  "walls": [0, 3], "seed": 60004, "weight": 1.5},
-    {"n": 7, "k": 10, "walls": [0, 4], "seed": 70010, "weight": 2.0},
-    {"n": 7, "k": 6,  "walls": [0, 4], "seed": 70006, "weight": 3.0},
-    {"n": 8, "k": 12, "walls": [0, 6], "seed": 80012, "weight": 4.0},
-    {"n": 8, "k": 8,  "walls": [0, 6], "seed": 80008, "weight": 5.0},
-    {"n": 9, "k": 6,  "walls": [0, 7], "seed": 90006, "weight": 6.0}
+    {"n": 6,  "k": 8,  "walls": [0, 3], "seed": 60008,  "weight": 1.0},
+    {"n": 6,  "k": 4,  "walls": [0, 3], "seed": 60004,  "weight": 1.5},
+    {"n": 7,  "k": 10, "walls": [0, 4], "seed": 70010,  "weight": 2.0},
+    {"n": 7,  "k": 6,  "walls": [0, 4], "seed": 70006,  "weight": 3.0},
+    {"n": 8,  "k": 12, "walls": [0, 6], "seed": 80012,  "weight": 3.5},
+    {"n": 8,  "k": 8,  "walls": [0, 6], "seed": 80008,  "weight": 4.0},
+    {"n": 9,  "k": 9,  "walls": [0, 7], "seed": 90009,  "weight": 5.0},
+    {"n": 9,  "k": 6,  "walls": [0, 7], "seed": 90006,  "weight": 6.0},
+    {"n": 10, "k": 12, "walls": [0, 8], "seed": 100012, "weight": 7.0},
+    {"n": 10, "k": 8,  "walls": [0, 8], "seed": 100008, "weight": 8.0},
+    {"n": 10, "k": 6,  "walls": [0, 8], "seed": 100006, "weight": 9.0}
   ]
 }

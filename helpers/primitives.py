@@ -214,6 +214,143 @@ def forced_moves(state) -> int:
     return _cached(state, "forced_moves", run)
 
 
+def _chokepoints(state):
+    """One Tarjan pass over the empty cells plus the head -> (articulation cells, split cells, head splits)."""
+    def run():
+        b, node = state._board, state._node
+        visited, head, adj = node.visited, node.head, b.adj
+        disc = {head: 0}
+        low = {head: 0}
+        pieces = {}
+        t = 1
+        stack = [(head, -1, iter(adj[head]))]
+        while stack:
+            v, parent, it = stack[-1]
+            for w in it:
+                if (visited >> w) & 1 and w != head:
+                    continue
+                if w not in disc:
+                    disc[w] = low[w] = t
+                    t += 1
+                    stack.append((w, v, iter(adj[w])))
+                    break
+                if w != parent:
+                    low[v] = min(low[v], disc[w])
+            else:
+                stack.pop()
+                if parent >= 0:
+                    low[parent] = min(low[parent], low[v])
+                    if low[v] >= disc[parent]:
+                        pieces[parent] = pieces.get(parent, 0) + 1
+        art = split = 0
+        for v, k in pieces.items():
+            if v == head:
+                continue
+            k += 1                       # the side the DFS came from
+            if k >= 2:
+                art += 1
+            if k >= 3 or (v == b.goal and k >= 2):
+                split += 1
+        return art, split, pieces.get(head, 0) >= 2
+    return _cached(state, "chokepoints", run)
+
+
+def articulation_cells(state) -> int:
+    """Empty cells whose removal disconnects the empty region (chokepoints).
+
+    The path passes each cell once, so every chokepoint is a one-shot door
+    between two areas. Not fatal on its own; many of them = a fragile region.
+    """
+    return _chokepoints(state)[0]
+
+
+def split_cells(state) -> int:
+    """Empty cells that are the only door to THREE or more areas (or the last
+    number, if it is a door between two areas).
+
+    The path passes such a cell once, so it can join at most two of those
+    areas (one if the path ends there): any > 0 means unsolvable.
+    """
+    return _chokepoints(state)[1]
+
+
+def head_splits_region(state) -> bool:
+    """True if the empty cells around the head form two or more separate areas.
+
+    The head can enter only one of them and never come back, so True means
+    unsolvable. ``cut_off_cells`` misses this (every area still touches the head).
+    """
+    return _chokepoints(state)[2]
+
+
+def bfs_next_to_after(state) -> int | None:
+    """Shortest walk from the next number to the number after it (n+1 -> n+2),
+    through empty cells, not stepping on later numbers.
+
+    0 if there is no number after the next; None if that segment is already
+    blocked (unsolvable). Ignores the cells you will use to reach n+1.
+    """
+    def run():
+        b, node = state._board, state._node
+        k = node.next_cp
+        if k + 1 > b.num_checkpoints:
+            return 0
+        src, target = b.cp_idx[k - 1], b.cp_idx[k]
+        blocked = node.visited
+        for c in b.cp_idx[k + 1:]:
+            blocked |= 1 << c
+        q = deque([(src, 0)])
+        seen = blocked | (1 << src)
+        while q:
+            c, dist = q.popleft()
+            for d in b.adj[c]:
+                if d == target:
+                    return dist + 1
+                if not (seen >> d) & 1:
+                    seen |= 1 << d
+                    q.append((d, dist + 1))
+        return None
+    return _cached(state, "bfs_next_to_after", run)
+
+
+def local_free(state, radius: int = 2) -> int:
+    """Empty cells within ``radius`` steps (Manhattan, ignoring walls) of the head.
+
+    "Pocket left behind": a high count means the head is about to walk away
+    from empty cells it will have to come back for.
+    """
+    (hr, hc) = state.head
+    return sum(1 for r in range(max(0, hr - radius), min(state.rows, hr + radius + 1))
+               for c in range(max(0, hc - radius), min(state.cols, hc + radius + 1))
+               if abs(r - hr) + abs(c - hc) <= radius and (r, c) != (hr, hc)
+               and not state.is_visited((r, c)))
+
+
+def body_contacts(state) -> int:
+    """Sides of the head touching the path already drawn (not walls or edges).
+
+    High = the path is hugging itself, leaving no thin gaps behind.
+    """
+    b, node = state._board, state._node
+    hr, hc = state.head
+    near = [(hr + dr, hc + dc) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+    return sum(1 for r, c in near if 0 <= r < state.rows and 0 <= c < state.cols
+               and node.is_visited(b.idx(r, c))) - (1 if node.parent is not None else 0)
+
+
+def pace_error(state) -> float:
+    """How far the path is ahead of (+) or behind (-) an even pace.
+
+    Compares the share of cells filled with the share of numbers reached. Big
+    positive = you filled lots of cells but reached few numbers (wandering);
+    big negative = you rushed numbers and left cells behind.
+    """
+    k = state.n_numbers
+    if k <= 1:
+        return 0.0
+    return state.cells_visited / state.n_cells - (state.last_number - 1) / (k - 1)
+
+
 def is_hopeless(state) -> bool:
     """True if the state provably cannot be completed: a cell is cut off, a
     dead-end cell exists, or the next number is unreachable. Cheap necessary

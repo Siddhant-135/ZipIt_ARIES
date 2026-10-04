@@ -1,28 +1,22 @@
-"""04 - Warnsdorff walker.
+"""04 - Border sweeper.
 
-In plain English: 03 (drop lost states), plus two priorities borrowed from
-the knight's tour:
-  - more cells filled is better (commit to the path you are on), and
-  - among moves that fill equally much, go where the head has the FEWEST
-    free neighbours (Warnsdorff's rule). Squeezing into tight spots first
-    makes the path hug walls, edges and its own body, so awkward corners get
-    filled before they are stranded.
-The walk to the next number only breaks the remaining ties.
+In plain English: clear the outer edge first. Edge and corner cells have the
+fewest ways in, so they are the easiest to strand; this one prefers states
+with fewer empty edge cells, then walks to the next number. Only checks that
+the next number is still reachable.
 """
 
-from helpers import CostFunction, bfs_to_next, free_degree, is_hopeless
+from helpers import CostFunction, bfs_to_next, border_cells_left
 
 
 class Cost(CostFunction):
-    name = "warnsdorff_walker"
+    name = "border_sweeper"
 
     def cost(self, state):
         n = state.n_cells
         if state.is_solved:
             return 0
-        if is_hopeless(state):
-            return n ** 4
-        return (state.numbers_left * 8 * n * n
-                + state.cells_left * 8 * n
-                + free_degree(state) * n
-                + bfs_to_next(state))
+        walk = bfs_to_next(state)
+        if walk is None:
+            return n ** 3
+        return state.numbers_left * n * n + border_cells_left(state) * n + walk

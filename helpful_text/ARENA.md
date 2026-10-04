@@ -1,11 +1,17 @@
 # Arena: test submissions against each other locally
 
+The official ranking is `python3 cli.py leaderboard` (levels by expansion
+caps, then time ratio; see [LEVELS.md](LEVELS.md)). The arena below is the
+per-suite development view: every submission on every board, one CSV, and a
+weighted table. It uses `config/engine.json`'s `max_expansions` as the cap;
+`time_limit` (120 s) is only a safety timeout.
+
 ```bash
 python3 cli.py arena                                   # everything
 python3 cli.py arena --suites suite_6_4,suite_8_8      # some suites
-python3 cli.py arena --submissions submission_04,submission_05 --boards board_06
+python3 cli.py arena --submissions submission_14,submission_15 --boards board_06
 python3 cli.py arena --runs 3                          # median of 3 timed runs per board
-python3 cli.py arena --time-limit 20                   # per-board budget (default from config/engine.json)
+python3 cli.py arena --max-expansions 50000            # per-board expansion cap (default from config/engine.json)
 ```
 
 Only submissions that pass the contract are run; rejected ones are printed
@@ -38,18 +44,19 @@ so nothing stale remains.
 ## How ranking works
 
 - **Per suite:** more boards solved first; then lower total time, where an
-  unsolved board counts as 2 x the time limit (PAR-2, so giving up never pays).
+  unsolved board counts as 2 x the safety timeout (PAR-2, so giving up never pays).
 - **Overall:** points = sum over suites of (suite weight x boards solved);
   ties broken by weighted PAR-2 time. Weights are in `testcases/suites.json`.
 
 Timings on a laptop are noisy. Use `--runs 3` before trusting small gaps.
-The official timed ranking is done on the Mac mini (`ranking/`, see README).
+For the official ranking use `cli.py leaderboard` (see LEVELS.md).
 
 ## Stability study (`--stability`)
 
 ```bash
-python3 cli.py arena --stability                       # committed + 40 extra boards per suite (~5 min)
-python3 cli.py arena --stability --extra 20 --submissions submission_04,submission_06
+python3 cli.py arena --stability --extra 10            # all suites, all submissions (~25 min)
+python3 cli.py arena --stability --extra 20 --submissions submission_14,submission_15 --suites suite_9_6
+python3 cli.py arena --stability --max-expansions 50000  # solved = within 50k expansions
 ```
 
 Answers "is A really better than B, or did it get lucky with these boards?".
@@ -63,20 +70,5 @@ in every group of 10 boards, and whether time agrees with expansions.
 
 Pass `--submissions` in the order you want compared (each against the one
 before it). Times in this mode are indicative only (parallel runs); use the
-normal arena for timings. Findings for the sample ladder:
+normal arena or the leaderboard for timings. Findings for the samples:
 [EVALUATION.md](EVALUATION.md).
-
-## Stability study (`--stability`)
-
-```bash
-python3 cli.py arena --stability                       # committed + 40 extra boards per suite (~5 min)
-python3 cli.py arena --stability --extra 20 --submissions submission_04,submission_06
-```
-
-Asks "is the newer submission better on almost every board, or did it get
-lucky with these 10?". It adds fresh boards per suite (same N, K and walls,
-new seeds, never written to `testcases/`), runs all submissions and both
-baselines in parallel, and writes `arena/output/stability.md` and
-`stability.csv`: difficulty per suite, board-by-board win rates for each
-adjacent pair with a sign test, and whether the winner holds on every group
-of 10 boards. Results and how to read them: `helpful_text/EVALUATION.md`.

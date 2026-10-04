@@ -84,8 +84,16 @@ def _fmt_table(title: str, table: list[dict]) -> list[str]:
     return lines + [""]
 
 
+def _arena_task(task):
+    sub, suite, board_id, runs, time_limit, max_expansions = task
+    board = next(b for b in load_suite(suite_boards_path(suite)) if b.board_id == board_id)
+    cost_fn, _ = load_submission(sub)
+    return (sub, suite, board_id), _run_board(cost_fn, board, runs, time_limit, max_expansions)
+
+
 def run_arena(submissions=None, suites=None, boards=None, runs: int = 1,
-              time_limit: float = 10.0, max_expansions: int = 200_000, replays: bool = True) -> dict:
+              time_limit: float = 120.0, max_expansions: int = 200_000, replays: bool = True,
+              workers: int = 1) -> dict:
     weights = suite_weights()
     suites = suites or list_suites()
     subs = []
@@ -110,7 +118,16 @@ def run_arena(submissions=None, suites=None, boards=None, runs: int = 1,
                     os.remove(os.path.join(logs, fn))
 
     print(f"arena: {len(subs)} submissions x {len(suites)} suites, runs={runs}, "
-          f"time_limit={time_limit}s, max_expansions={max_expansions}\n")
+          f"safety timeout={time_limit}s, max_expansions={max_expansions}, workers={workers}\n")
+    done = {}
+    if workers > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        tasks = [(s, suite, b.board_id, runs, time_limit, max_expansions) for suite in suites
+                 for b in load_suite(suite_boards_path(suite)) if not boards or b.board_id in boards
+                 for s in subs]
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            for key, st in pool.map(_arena_task, tasks, chunksize=1):
+                done[key] = st
     all_rows, per_suite = [], {}
     for suite in suites:
         board_list = load_suite(suite_boards_path(suite))
@@ -124,7 +141,8 @@ def run_arena(submissions=None, suites=None, boards=None, runs: int = 1,
             cost_fn = loaded[s]
             name = getattr(cost_fn, "name", s)
             for board in board_list:
-                st = _run_board(cost_fn, board, runs, time_limit, max_expansions)
+                st = done.get((s, suite, board.board_id)) or _run_board(cost_fn, board, runs, time_limit,
+                                                                         max_expansions)
                 ok = bool(st["solution"]) and validate_solution(board, st["solution"])[0]
                 b = base.get(board.board_id, {})
                 rows.append({

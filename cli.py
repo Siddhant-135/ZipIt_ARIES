@@ -4,6 +4,7 @@ Everyday:
   python3 cli.py generate                         # (re)build every testcases/suite_N_K from testcases/suites.json
   python3 cli.py check                            # contract check for every submission
   python3 cli.py check --game                     # + rules / engine completeness / validator self-test
+  python3 cli.py leaderboard                      # levels cleared + time ratio -> arena/output/leaderboard.md
   python3 cli.py arena                            # every submission x every suite -> arena/output/
   python3 cli.py record submission_01 board_01 --suite suite_6_8   # full search replay
   python3 cli.py visualise                        # http://localhost:8000
@@ -73,7 +74,14 @@ def cmd_arena(args):
         time_limit=args.time_limit,
         max_expansions=args.max_expansions,
         replays=not args.no_replays,
+        workers=args.workers or 1,
     )
+
+
+def cmd_leaderboard(args):
+    from arena.levels import run_leaderboard
+    run_leaderboard(submissions=args.submissions.split(",") if args.submissions else None,
+                    workers=args.workers, noise=args.noise, timing=not args.no_timing)
 
 
 def cmd_record(args):
@@ -157,8 +165,17 @@ def main():
     a.add_argument("--stability", action="store_true",
                    help="difficulty + ladder-reliability study on committed and extra boards -> arena/output/stability.md")
     a.add_argument("--extra", type=int, default=40, help="--stability: extra boards per suite (fresh seeds)")
-    a.add_argument("--workers", type=int, help="--stability: parallel processes (default: cores - 2)")
+    a.add_argument("--workers", type=int,
+                   help="parallel processes (--stability default: cores - 2; plain arena default 1 = clean timings)")
     a.set_defaults(func=cmd_arena)
+
+    lb = sub.add_parser("leaderboard", help="levels cleared (expansion caps) + time ratio -> arena/output/leaderboard.md")
+    lb.add_argument("--submissions", help="comma-separated submission_NN (default: all accepted)")
+    lb.add_argument("--workers", type=int, help="parallel processes for the (untimed) level check")
+    lb.add_argument("--noise", type=int, default=0,
+                    help="repeat the timing phase N times per submission and report the ratio spread")
+    lb.add_argument("--no-timing", action="store_true", help="levels only, skip the time ratio")
+    lb.set_defaults(func=cmd_leaderboard)
 
     rec = sub.add_parser("record", help="write a full search replay into submissions/<id>/logs/")
     rec.add_argument("submission")

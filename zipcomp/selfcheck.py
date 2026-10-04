@@ -8,7 +8,8 @@ from __future__ import annotations
 import json
 import random
 
-from helpers import components, cut_off_cells, dead_end_cells, forced_moves, is_hopeless
+from helpers import (bfs_next_to_after, components, cut_off_cells, dead_end_cells, forced_moves,
+                     head_splits_region, is_hopeless, split_cells)
 
 from .contract import check_source
 from .engine import best_cost_search
@@ -75,7 +76,7 @@ def check_helpers(board, reference: list[list[int]]) -> list[str]:
     for cell in path[1:] + [None]:
         st = State(node, board)
         if is_hopeless(st) or forced_moves(st) > 1 or cut_off_cells(st) or dead_end_cells(st) \
-                or components(st) > 1:
+                or components(st) > 1 or split_cells(st) or head_splits_region(st) or bfs_next_to_after(st) is None:
             return [f"{board.board_id}: a safety helper calls a solvable state hopeless at {st!r}"]
         if cell is None:
             break

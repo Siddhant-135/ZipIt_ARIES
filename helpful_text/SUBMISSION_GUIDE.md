@@ -58,26 +58,46 @@ The usual layering, strongest term first:
 Make each layer's weight bigger than everything below it can add up to, or the
 layers mix.
 
-## The sample ladder
+## The samples
 
-Each one adds one idea to the previous one, and each one needs fewer
-expansions than the one below it on almost every board (measured on 350
-boards, see `helpful_text/EVALUATION.md`).
+Sixteen samples, folder order roughly by complexity. Each one is a single
+idea on top of a simpler sample, so they double as a catalogue of what to try.
+"Level" is the highest launch level it clears ([LEVELS.md](LEVELS.md)).
 
-| # | Name | Adds |
-| --- | --- | --- |
-| 01 | manhattan_starter | numbers left + straight-line distance to the next number |
-| 02 | bfs_walker | real walking distance (BFS) instead of straight line; dead if next number unreachable |
-| 03 | safe_walker | drops lost states (cut-off cells, dead-end cells) immediately |
-| 04 | warnsdorff_walker | more cells filled first, then fewest exits from the head (fills corners first) |
-| 05 | forced_warnsdorff | also drops states where two neighbours of the head each need the next move |
+| # | Name | Idea | Key helpers | Level |
+| --- | --- | --- | --- | ---: |
+| 01 | manhattan_starter | numbers left + straight-line distance | `manhattan_to_next` | 0 |
+| 02 | bfs_walker | real walking distance; dead if next number unreachable | `bfs_to_next` | 1 |
+| 03 | lookahead_walker | 02 + walk on to the number after next (n+1 -> n+2) | `bfs_next_to_after` | 1 |
+| 04 | border_sweeper | clear the outer edge first | `border_cells_left` | 1 |
+| 05 | safe_walker | 02 + drop lost states (cut-off / dead-end cells) | `is_hopeless` | 2 |
+| 06 | segment_guard | 05 + the n+1 -> n+2 segment must stay open | `bfs_next_to_after` | 2 |
+| 07 | chokepoint_guard | 05 + a door to 3 areas, or the head splitting the area, is fatal | `split_cells`, `head_splits_region` | 2 |
+| 08 | pacer | lost-state check + keep an even pace of cells vs numbers | `pace_error` | 2 |
+| 09 | body_hugger | lost-state check + hug the path already drawn (wall follower) | `body_contacts` | 2 |
+| 10 | pocket_filler | lost-state check + clean up empty cells near the head before moving on | `local_free` | 2 |
+| 11 | warnsdorff_walker | 05 + commit (more cells filled) + fewest exits first | `free_degree` | 3 |
+| 12 | edge_warnsdorff | 11 + empty edge cells first | `border_cells_left` | 3 |
+| 13 | corridor_warnsdorff | 11 + avoid leaving thin corridors | `corridor_cells` | 2 |
+| 14 | forced_warnsdorff | 11 + two forced neighbours = lost | `forced_moves` | 3 |
+| 15 | full_gate_warnsdorff | 14 + every lost-state test (doors, head split, next segment) | all the safety helpers | 3 |
+| 16 | kitchen_sink | 15 + fewer doors, fewer corridors, two-segment walk | everything | 3 |
 
-Things that were tried and did **not** help (good to know before you try
-them): a chessboard-colour parity test (it can never fail: every step
-changes colour, so the colour balance is fixed by the depth); "more cells
-filled is better" on its own or on top of 03 (a coin flip board by board:
-it only pays off together with the fewest-exits rule); corridor / border /
-bounding-box penalties; detour penalties.
+What the measurements say (220 boards: 11 suites x 20, [EVALUATION.md](EVALUATION.md)):
+- The biggest single jump is **any** dead-state check (01-04 vs 05+).
+- Warnsdorff's "fewest exits first" is the next big one (11+).
+- 15 never needs more expansions than 14 on any board measured. More exact
+  lost-state tests are pure gain in expansions (they cost some time).
+- Several ideas are **specialists**: 10 (pocket filler) and 13 (corridors)
+  solve as many suite_10_6 boards as 16 (17-18 of 20) but miss level 3 on
+  9x9; 12 (edges) needs the fewest expansions on suite_9_6 (typical board);
+  16 solves the most hard boards overall but spends time on its extra
+  measurements.
+
+Tried and dropped: a chessboard-colour parity test (it can never fail along
+the search: every step changes colour); a "door count" penalty on top of 11
+(changed almost nothing); the region-split test on its own (07 does it and
+more).
 
 ## Optional hooks (switched off)
 
@@ -111,8 +131,9 @@ Non-finite costs (NaN, inf) are also rejected while the search runs.
 ## Workflow
 
 ```bash
-python3 cli.py check submission_06                       # does it follow the contract?
-python3 cli.py arena --submissions submission_05,submission_06 --suites suite_6_4,suite_8_8
-python3 cli.py record submission_06 board_06 --suite suite_8_8    # watch it think
+python3 cli.py check submission_17                       # does it follow the contract?
+python3 cli.py leaderboard --submissions submission_17                # which level? how fast?
+python3 cli.py arena --submissions submission_15,submission_17 --suites suite_8_8,suite_9_6
+python3 cli.py record submission_17 board_06 --suite suite_8_8    # watch it think
 python3 cli.py visualise
 ```

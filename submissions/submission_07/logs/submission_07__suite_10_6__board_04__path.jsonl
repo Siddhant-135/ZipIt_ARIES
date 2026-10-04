@@ -1,0 +1,2 @@
+{"type":"header","algorithm":"chokepoint_guard","tiebreaker":"newest-first","board":{"id":"board_04","width":10,"height":10,"checkpoints":[[0,6],[0,7],[9,6],[4,2],[8,8],[5,4]],"walls":[]}}
+{"type":"end","status":"time_limit","solution":null,"stats":{"expansions":198656,"generated":456363,"pruned":0,"dead_ends":2442,"backtracks":71666,"backtrack_cells":381510,"tiebreaks":68571,"tiebreak_lifo":68571,"duplicates":0,"elapsed":120.08919020812027,"status":"time_limit","prune":false,"tiebreak":false}}

@@ -1,106 +1,96 @@
-# Is the difficulty right, and is the ladder reliable?
+# Evaluation: difficulty, diversity, and what's reliably better
 
-Reproduce with `python3 cli.py arena --stability` (full report in
-`arena/output/stability.md`, raw rows in `stability.csv`). Numbers below:
-7 suites x 50 boards (10 committed + 40 from fresh seeds) = 350 boards,
-budget 200,000 expansions / 10 s per board. Clean timings come from
-`python3 cli.py arena --runs 3`.
+Reproduce: `python3 cli.py arena --stability --extra 10 --max-expansions 200000 --time-limit 120`
+(report in `arena/output/stability.md`, rows in `stability.csv`). Numbers
+below: 11 suites x 20 boards (10 committed + 10 from fresh seeds) = 220
+boards, a board counts as solved within 200k expansions, 120 s safety clock.
+Times in that study come from parallel runs (indicative only); the
+leaderboard timings are sequential and interleaved ([LEVELS.md](LEVELS.md)).
 
 ## Verdict
 
-- **The ladder is monotone and it's not luck.** Each sample beats the one
-  below it on expansions on 81-100% of the boards where they differ, with
-  sign-test p < 1e-30 over 350 boards and p < 1e-5 on the 70 committed boards
-  alone. Scored like a suite (10 boards each), the newer rung wins 124 of
-  the 130 groups that aren't a tie; all 6 losses are 04 vs 03.
-- **Difficulty is graded rather than flat**: each tier separates a different
-  part of the field (table below). 9x9 leaves headroom: the best sample still
-  fails 1 in 5 boards.
-- **Time is a weaker signal than expansions.** It agrees with expansions
-  when the search effort differs by about 2x or more, but small improvements
-  (rung 05) are invisible on time because their extra checks cost about as
-  much as they save.
+- **Difficulty is graded from 6x6 to 10x10.** Beginner suites separate
+  entries without a dead-state check, the 7x7/8x8 "guard" suites need one,
+  9x9 needs a strong move order, and no sample solves every 10x10 board.
+  The locked levels sit in that 10x10 headroom.
+- **The big steps are reliable board by board** (exact sign test over 220
+  boards; W / L / T = boards the newer one wins / loses / ties):
 
-## Difficulty: boards solved (of 50) and median expansions
+| Step | Expansions W / L / T | Win rate | Time win rate |
+| --- | ---: | ---: | ---: |
+| 02 BFS vs 01 Manhattan | 65 / 0 / 155 | 100% | 88% |
+| 05 safe walker vs 02 BFS (dead-state check) | 185 / 0 / 35 | 100% | 100% |
+| 11 Warnsdorff vs 05 safe walker | 165 / 39 / 16 | 81% | 75% |
+| 14 forced moves vs 11 Warnsdorff | 119 / 0 / 101 | 100% | 53% |
+| 15 full gates vs 14 forced moves | 166 / 0 / 54 | 100% | **17%** |
 
-| Suite | 01 | 02 | 03 | 04 | 05 | snake | snake_fb | 05 median exp. |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| suite_6_8 | 50 | 50 | 50 | 50 | 50 | 50 | 50 | 37 |
-| suite_6_4 | 31 | 43 | 50 | 50 | 50 | 33 | 50 | 40 |
-| suite_7_10 | 37 | 46 | 50 | 50 | 50 | 38 | 50 | 59 |
-| suite_7_6 | 4 | 5 | 50 | 50 | 50 | 10 | 50 | 54 |
-| suite_8_12 | 7 | 13 | 50 | 50 | 50 | 9 | 50 | 77 |
-| suite_8_8 | 1 | 2 | 50 | 50 | 50 | 1 | 50 | 114 (p90 3,389) |
-| suite_9_6 | 0 | 0 | 33 | 40 | 40 | 2 | 37 | 888 (p90 112,640) |
+  (Ties are mostly boards both fail, or both solve with the same search.)
+- **Exact lost-state tests are free in expansions but not in time.** 07 vs
+  05 and 15 vs 14 never need more expansions, but each extra flood fill
+  slows every state. Levels reward the expansions; the within-level time
+  ratio charges for the overhead. That trade-off is the heart of the
+  competition.
+- **Diversity is real, not just weight tweaks.** Specialists trade wins
+  instead of dominating each other: 12 (edges) vs 11 is 78 / 84, 13
+  (corridors) vs 11 is 85 / 103, 16 (kitchen sink) vs 15 is 76 / 106 on
+  expansions. Yet 16 solves the most hard boards overall, and 10 and 13 are
+  near the top on suite_10_6.
 
-What this means:
+## Difficulty: boards solved (of 20) within 200k expansions
 
-- **The dead-state check is a cliff, not a step.** Without one (01, 02),
-  nothing above 7x7 is solvable within budget at any K tried (grid of
-  6-9 x 4-12). So the beginner rungs are separated only by 6x6 and
-  suite_7_10, which is exactly what the low weights are for.
-- **With one, 6x6 and 7x7 are almost free**: a median of about one expansion
-  per cell. They still split rungs 03-05 on expansions, but the times are
-  1-5 ms, so the time ranking among strong entries there is noise.
-- **8x8 K=8 and 9x9 K=6 are the real discriminators** for strong entries
-  (heavy tails, timeouts on 9x9). suite_9_6 (weight 6) was added for this
-  reason; without it every strong entry scored the maximum points.
+| Suite | 01 | 02 | 03 | 04 | 05 | 07 | 10 | 11 | 13 | 14 | 15 | 16 | snake_fb |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6_8 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
+| 6_4 | 15 | 19 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
+| 7_10 | 15 | 19 | 20 | 19 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
+| 7_6 | 2 | 2 | 3 | 8 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
+| 8_12 | 2 | 5 | 7 | 11 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
+| 8_8 | 0 | 0 | 0 | 4 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 20 |
+| 9_9 | 0 | 0 | 0 | 1 | 17 | 20 | 20 | 20 | 20 | 20 | 20 | 20 | 14 |
+| 9_6 | 0 | 0 | 0 | 0 | 16 | 16 | 17 | 17 | 19 | 17 | 17 | 20 | 16 |
+| 10_12 | 0 | 0 | 0 | 0 | 12 | 12 | 15 | 15 | 16 | 15 | 17 | 18 | 7 |
+| 10_8 | 0 | 0 | 0 | 0 | 9 | 11 | 15 | 14 | 16 | 14 | 15 | 16 | 10 |
+| 10_6 | 0 | 0 | 0 | 0 | 11 | 11 | 17 | 16 | 18 | 16 | 16 | 18 | 12 |
 
-## Ladder: board-by-board win rate of each rung over the one below
+Solve rates at a fixed generous cap are coarse. The levels use tighter caps
+per suite, which separate much more (for example, every dead-state entry
+solves all of 9_9 at 200k, but only the Warnsdorff family does it within
+30k).
 
-W / L / T over 350 boards. A win means it solved a board the other didn't,
-or needed fewer expansions. T means equal (mostly: both failed, or both
-found the path immediately).
+## Is a level threshold stable across board sets?
 
-| Pair | Expansions | Win rate | Backtracks | Time (parallel) | Time, committed only |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 02 bfs vs 01 manhattan | 155 / 3 / 192 | 98% | 98% | 82% | 84% |
-| 03 safe vs 02 bfs | 333 / 0 / 17 | 100% | 100% | 99% | 100% |
-| 04 warnsdorff vs 03 safe | 266 / 62 / 22 | 81% | 83% | 72% | 70% |
-| 05 forced vs 04 warnsdorff | 166 / 0 / 184 | 100% | 100% | 48% | 46% |
+Levels are decided on the committed boards, which are fixed, and search is
+deterministic, so a submission's level never changes between runs or
+machines. To check that the thresholds aren't tuned to those particular
+boards, the same levels were applied to the 10 fresh boards per suite:
 
-How many boards do you need to *detect* the difference (sign test,
-80% power, p < 0.05)?
+| Board set | 01 | 02 | 03 | 04 | 05-10 | 11 | 12 | 13 | 14 | 15 | 16 | snake_fb |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| committed | 0 | 1 | 1 | 1 | 2 | 3 | 3 | 2 | 3 | 3 | 3 | 2 |
+| fresh | 0 | **0** | 1 | 1 | 2 | 3 | **2** | 2 | 3 | 3 | 3 | 2 |
 
-- 02 vs 01 and 03 vs 02: 6-11 boards in any suite where they don't both
-  fail. 10 boards per suite is enough.
-- 04 vs 03: 10-49 boards per suite (49 on suite_8_8). One 10-board suite can
-  flip: it did in 6 of 35 groups. Over all 70 committed boards it's
-  reliable (54 / 14, p = 1e-6). So trust the overall ranking, not each
-  per-suite table.
-- 05 vs 04: 10-28 boards on expansions, but it is never worse. On time it
-  can't be detected at any board count, because the effect (median 4% fewer
-  expansions where it differs) is the same size as its extra cost.
+14 of 16 agree. The two borderline entries: 02 fails one fresh 6_4 board
+even at 200k, and 12 needs 86k on one fresh 9_9 board (cap 30k). Level 2
+was first drafted with 5k caps, but on fresh boards one 8_12 board needs
+18k-23k for the plain dead-state entries, so the caps were raised to 30k
+(nothing without a dead-state check solves 7_6 even at 200k, so that loses
+no separation). The 9_6 part of level 3 is a count (5 of 10), not "all".
 
-Backtracks now differ meaningfully: they track expansions almost exactly
-(same win rates), and "cells undone" in the arena shows how deep each
-retreat goes: about 2-3 cells per backtrack for 04/05 against 3.5-5 for
-01-03.
+## Earlier findings that still hold
 
-## What changed because of this
-
-- **Old 03 ("commit": more cells filled is better) was removed as a rung.**
-  It lost to plain BFS on 63% of boards, and on top of the dead-state check
-  it was a coin flip (52%). It only helps together with the fewest-exits
-  rule, so it now lives inside 04.
-- **New ladder**: 01 manhattan, 02 BFS, 03 BFS + dead-state check, 04 +
-  commit + fewest exits (weight raised so exits outrank distance:
-  79% to 82%), 05 + forced-move gate.
-- **Added suite_9_6** (weight 6) for headroom.
-- **Helpers `free_degree`, `unvisited_neighbours`, `forced_moves`** now use
-  the board's bitmask directly (faster; same results, self-check passes).
-- **Arena**: a board that hits the time limit no longer trips the
-  determinism check, and unsolved boards aren't re-timed with `--runs`.
+- A chessboard-colour parity count can never fail along the search (each
+  step changes colour), so it is not a useful check.
+- "More cells filled is better" on its own is a coin flip; it pays off only
+  together with Warnsdorff's rule (11).
+- Time agrees with expansions only when the search effort differs by about
+  2x or more. Smaller expansion gains are eaten by the per-state cost of
+  the extra measurements.
 
 ## Caveats
 
-- Times in the stability study come from parallel runs. Use them for
-  agreement rates only, not for absolute numbers.
-- "Both failed" ties hide the difference between 01 and 02 on big boards.
-  That's by design: neither should score there.
-- The 04 vs 03 gap is real overall but noisy per suite (Warnsdorff's rule
-  misleads on about 1 board in 5). Expect strong entries to swap places
-  within a single suite.
-- If the official ranking is time-based, improvements smaller than about 10%
-  in expansions won't reliably show up. Consider reporting expansions
-  alongside time, or weighting the hard suites heavily (as now).
+- 10 committed boards per suite: a level requirement of "all 10" is decided
+  by the hardest board. Hard suites therefore use `min_solved`.
+- The time numbers in this file are from parallel runs. Use
+  `cli.py leaderboard` for real ratios.
+- The locked thresholds are "beyond the best sample", not proven
+  impossible for a cost function.

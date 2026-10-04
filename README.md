@@ -14,7 +14,8 @@ a submission only decides which partial path looks most promising.
 python3 --version                 # 3.10 or newer
 python3 cli.py list               # suites and submissions found
 python3 cli.py check --game       # contracts + game/engine self-test (a few seconds)
-python3 cli.py arena              # run every submission on every suite (~5 min)
+python3 cli.py leaderboard        # official ranking: levels cleared, then time ratio (~15 min for all 16 samples)
+python3 cli.py arena              # every submission on every suite, per-suite tables (add --workers 9: ~20 min)
 python3 cli.py visualise          # http://localhost:8000, watch replays
 ```
 
@@ -40,20 +41,32 @@ class Cost(CostFunction):
         return state.numbers_left * n * n + state.cells_left * n + bfs_to_next(state)
 ```
 
-Then `python3 cli.py check` and `python3 cli.py arena`. Full guide:
-[helpful_text/SUBMISSION_GUIDE.md](helpful_text/SUBMISSION_GUIDE.md).
+Then `python3 cli.py check` and `python3 cli.py leaderboard --submissions submission_NN`.
+Full guide: [helpful_text/SUBMISSION_GUIDE.md](helpful_text/SUBMISSION_GUIDE.md).
+
+## How ranking works
+
+1. **Levels** (`config/levels.json`): each level is a set of suites with a
+   maximum number of **expansions** per board. Solved means solved within
+   that cap, which is deterministic and the same on every machine. Three
+   levels are open at launch; levels 4-6 are locked ceilings to open later.
+2. **Within a level**: time ratio against a reference solver timed in the
+   same session (lower is better).
+
+Details: [helpful_text/LEVELS.md](helpful_text/LEVELS.md).
 
 ## Layout
 
 | Path | What |
 | --- | --- |
 | `cli.py` | the one entry point (`python3 cli.py -h`) |
-| `submissions/submission_NN/` | `search.py` + `logs/` replays. 01-05 are the sample ladder, simplest first |
+| `submissions/submission_NN/` | `search.py` + `logs/` replays. 01-16 are samples, roughly simplest first |
 | `helpers/` | `CostFunction` base class + measurement helpers submissions may import |
 | `testcases/suites.json`, `testcases/suite_N_K/` | suite list with weights; generated boards (N x N, K numbers) |
-| `arena/` | local head-to-head runner; results in `arena/output/` |
+| `arena/` | leaderboard (levels), per-suite arena, stability study; results in `arena/output/` |
 | `zipcomp/` | game rules, state view, engine, contract validator, generator, baselines, replays |
-| `config/engine.json` | budgets (`max_expansions`, `time_limit`) and the `prune` / `tiebreak` switches (off) |
+| `config/engine.json` | default budgets (`max_expansions`; `time_limit` = 120 s safety timeout) and the `prune` / `tiebreak` switches (off) |
+| `config/levels.json` | levels: suites, expansion caps, timing settings |
 | `visualiser/` | local replay viewer |
 | `ranking/` | Mac mini timing robots (see below) |
 | `helpful_text/` | all guides |
@@ -63,21 +76,32 @@ Then `python3 cli.py check` and `python3 cli.py arena`. Full guide:
 
 | File | For |
 | --- | --- |
-| [SUBMISSION_GUIDE.md](helpful_text/SUBMISSION_GUIDE.md) | contract, design rules, sample ladder, rejection rules |
+| [SUBMISSION_GUIDE.md](helpful_text/SUBMISSION_GUIDE.md) | contract, design rules, the 16 samples, rejection rules |
+| [LEVELS.md](helpful_text/LEVELS.md) | levels, leaderboard, time ratio and its noise, gaming risk |
 | [HELPERS.md](helpful_text/HELPERS.md) | every `state` field and helper |
 | [GAME_AND_ENGINE.md](helpful_text/GAME_AND_ENGINE.md) | rules, search order, completeness, metrics |
-| [SUITES.md](helpful_text/SUITES.md) | suite naming, weights, generator, adding a level |
+| [SUITES.md](helpful_text/SUITES.md) | suite naming, weights, generator, adding a suite |
 | [ARENA.md](helpful_text/ARENA.md) | local arena, CSV columns, ranking formula, `--stability` study |
-| [EVALUATION.md](helpful_text/EVALUATION.md) | is the difficulty right, and does each sample reliably beat the last? |
+| [EVALUATION.md](helpful_text/EVALUATION.md) | difficulty per suite, which ideas reliably beat which, level stability |
 | [VISUALISER.md](helpful_text/VISUALISER.md) | replays and the viewer |
 | [FUTURE_TASKS.md](helpful_text/FUTURE_TASKS.md) | open work |
 
 ## For the Mac mini person (official timing)
 
-The arena is for development on any laptop. Official, hardware-controlled
-timing runs on one dedicated Mac mini using `ranking/`, which ranks **one suite
-at a time**. It has not been re-validated since the suite/arena rework, so
-please smoke-test it first.
+Levels are decided by expansions, so they need no special hardware. Only the
+within-level time ratio does. The simplest official run is the leaderboard
+itself on the quiet Mac mini (see "How stable is it?" in
+`helpful_text/LEVELS.md`: raise `timing.repeats` in `config/levels.json` to
+5-7 and check `--noise 3` first):
+
+```bash
+caffeinate -i python3 cli.py leaderboard
+python3 cli.py leaderboard --noise 3 --submissions submission_05,submission_15
+```
+
+The older per-suite timing robots in `ranking/` still work on any one suite.
+They haven't been re-validated since the suite/arena rework, so smoke-test
+them first.
 
 1. **Prepare the machine:** plugged in, Low Power Mode off, browsers/sync/updates
    closed, same Python 3.10+ as you'll use live. Fresh checkout of this repo.
@@ -104,9 +128,8 @@ please smoke-test it first.
    python3 cli.py rank --suite suite_8_8 --mode post-event
    ```
    Outputs go to `ranking/during_event/output/` and `ranking/post_event/output/`.
-6. **Still to build:** combining the per-suite results into one final ranking with
-   the weights in `testcases/suites.json` (the arena's `rankings.md` shows the
-   intended formula), and the event-day scheduler (`helpful_text/FUTURE_TASKS.md`).
+6. **Still to build:** the event-day scheduler (`helpful_text/FUTURE_TASKS.md`).
+   Overall ranking now comes from `cli.py leaderboard`.
 
 Inside `ranking/` the scripts still call their argument `--set`; it takes a
 suite name (`--set suite_8_8`). The probe boards in the `ranking/*/config.json`

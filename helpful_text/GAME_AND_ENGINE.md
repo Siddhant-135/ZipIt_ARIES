@@ -17,7 +17,8 @@ Best-first search on your `cost`:
 2. If it is solved, stop.
 3. Generate every legal next move, ask `cost` for each, push them.
 
-Budgets come from `config/engine.json` (`max_expansions`, `time_limit`).
+Budgets come from `config/engine.json` (`max_expansions`, and `time_limit`, which is only a
+120 s safety timeout). The leaderboard uses the per-level expansion caps in `config/levels.json`.
 `prune` and `tiebreak` are switched off there.
 
 ## Completeness (no repeated states)

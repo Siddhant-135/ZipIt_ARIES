@@ -6,8 +6,8 @@ A scheduler that only *invokes* existing tools, not duplicating scoring or stora
 
 - `schedule.yaml`: heat order, submission IDs, suites, repeat counts.
 - `run_block.py`: execute one block (condition, measure, store) via `ranking/`.
-- Weighted multi-suite final: `ranking/` ranks one suite at a time; combine
-  per-suite results with the weights in `testcases/suites.json`, as `arena/` does.
+- Run `cli.py leaderboard` as the official ranking on the Mac mini; decide
+  `timing.repeats` from a `--noise` run there.
 
 ## Hardening submissions
 
@@ -18,8 +18,10 @@ A scheduler that only *invokes* existing tools, not duplicating scoring or stora
 
 ## Ranking
 
-- Backtrack-first ranking option: rank by `backtrack_cells` among submissions
-  that solve everything, using time only as the tie-break. It doesn't depend on hardware.
+- Open level 4 when someone nears it ("Next level" column); design levels
+  beyond 6 if the locked ceilings fall (bigger boards, tighter caps).
+- Optional per-level cap on microseconds per expansion (anti hidden search;
+  machine-dependent, so generous).
 - Decide when to switch `prune` / `tiebreak` on in `config/engine.json`.
 
 ## Engine ideas
