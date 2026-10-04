@@ -18,6 +18,9 @@ __pycache__/
 .env
 .env.*
 
+# Mac mini worker staging slot (live job's search.py)
+submissions/submission_00/
+
 # IDEs
 .vscode/
 .idea/

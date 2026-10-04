@@ -68,6 +68,7 @@ def list_submissions() -> list[str]:
     found = []
     for name in os.listdir(SUBMISSIONS):
         m = SUB_RE.match(name)
-        if m and os.path.isdir(os.path.join(SUBMISSIONS, name)):
+        # submission_00 is the Mac mini worker staging slot (see mini_worker.py).
+        if m and int(m.group(1)) != 0 and os.path.isdir(os.path.join(SUBMISSIONS, name)):
             found.append((int(m.group(1)), name))
     return [n for _, n in sorted(found)]
